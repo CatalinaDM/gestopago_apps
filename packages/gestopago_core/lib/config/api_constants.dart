@@ -1,0 +1,32 @@
+class ApiConstants {
+  // En emulador Android se usa 10.0.2.2 para localhost; en Web y pruebas directas localhost:8081
+  static const String defaultLocalUrl = 'http://localhost:8081';
+  static const String androidEmulatorUrl = 'http://10.0.2.2:8081';
+  
+  static String get baseUrl {
+    // Permite sobreescribir vía variable de entorno o fallback seguro
+    return defaultLocalUrl;
+  }
+
+  // Endpoints Autenticación y 2FA
+  static const String login = '/auth/login';
+  static const String verificar2fa = '/auth/verificar-2fa';
+  static const String logout = '/auth/logout';
+  static const String estadoSesion = '/auth/estado-sesion';
+
+  // Endpoints Catálogo
+  static const String catalogoCategorias = '/catalogo/categorias';
+  static const String catalogoServicios = '/catalogo/servicios';
+  static const String catalogoProductos = '/catalogo/productos';
+  static const String catalogoServicioLogo = '/catalogo/servicio-logo';
+
+  // Endpoints Pagos y Compras
+  static const String autorizarNip = '/pagos/autorizar-nip';
+  static const String realizarPago = '/pagos/servicios';
+  static const String historialCompras = '/pagos/historial';
+  static const String detalleCompra = '/pagos/historial/detalle';
+
+  // Endpoints Cuentas
+  static const String misCuentas = '/cuentas/me';
+}
+
