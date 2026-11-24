@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gestopago_core/gestopago_core.dart';
 import 'package:provider/provider.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/auth/registro_screen.dart';
 import 'screens/home/home_screen.dart';
 
 void main() async {
@@ -54,6 +55,7 @@ class GestoPagoMobileApp extends StatelessWidget {
       initialRoute: '/login',
       routes: {
         '/login': (_) => const LoginScreen(),
+        '/registro': (_) => const RegistroScreen(),
         '/home': (_) => const HomeScreen(),
       },
     );

@@ -49,12 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } else if (success && authProvider.isAuthenticated) {
       Navigator.of(context).pushReplacementNamed('/home');
     } else if (!success && authProvider.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(authProvider.errorMessage!),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppNotification.showError(context, message: authProvider.errorMessage!);
     }
   }
 
@@ -193,7 +188,28 @@ class _LoginScreenState extends State<LoginScreen> {
                           )
                         : const Text('Iniciar Sesión', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+
+                  // Botón para crear nueva cuenta (Onboarding)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        '¿No tienes una cuenta?',
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pushNamed('/registro');
+                        },
+                        child: const Text(
+                          'Crear cuenta',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.accentDark),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
 
                   // Indicador de modo seguro
                   Row(

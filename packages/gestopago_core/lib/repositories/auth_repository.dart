@@ -3,6 +3,7 @@ import '../config/api_constants.dart';
 import '../models/auth/login_request.dart';
 import '../models/auth/login_response.dart';
 import '../models/auth/verificar_2fa_request.dart';
+import '../models/cliente/cliente_registro_request.dart';
 import '../network/api_client.dart';
 
 class AuthRepository {
@@ -42,11 +43,48 @@ class AuthRepository {
     }
   }
 
+  Future<LoginResponse> reenviar2fa(String correo, String plataforma) async {
+    try {
+      final response = await apiClient.dio.post(
+        ApiConstants.reenviar2fa,
+        data: {
+          'correo': correo,
+          'plataforma': plataforma,
+        },
+      );
+      return LoginResponse.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map<String, dynamic>) {
+        throw Exception(data['mensaje'] ?? 'Error al reenviar código 2FA');
+      }
+      throw Exception('Error al conectar para reenviar 2FA: ${e.message}');
+    }
+  }
+
   Future<void> logout() async {
     try {
       await apiClient.dio.post(ApiConstants.logout, data: {});
     } catch (_) {
       // Ignorar error al cerrar sesión
+    }
+  }
+
+  Future<Map<String, dynamic>> registrarCliente(ClienteRegistroRequest request) async {
+    try {
+      final response = await apiClient.dio.post(
+        '/clientes',
+        data: request.toJson(),
+      );
+      return (response.data is Map<String, dynamic>)
+          ? response.data as Map<String, dynamic>
+          : <String, dynamic>{};
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map<String, dynamic>) {
+        throw Exception(data['mensaje'] ?? 'Error al registrar cliente');
+      }
+      throw Exception('Error de conexión al registrar: ${e.message}');
     }
   }
 

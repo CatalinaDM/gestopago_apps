@@ -4,6 +4,7 @@ import '../models/auth/login_request.dart';
 import '../models/auth/login_response.dart';
 import '../models/auth/user_session.dart';
 import '../models/auth/verificar_2fa_request.dart';
+import '../models/cliente/cliente_registro_request.dart';
 import '../repositories/auth_repository.dart';
 import '../storage/secure_storage_service.dart';
 
@@ -192,6 +193,44 @@ class AuthProvider extends ChangeNotifier {
     _demoOtp = null;
     _isLoading = false;
     notifyListeners();
+  }
+
+  Future<String?> registrarCliente(ClienteRegistroRequest request) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await authRepository.registrarCliente(request);
+      _isLoading = false;
+      notifyListeners();
+      final cuenta = response['numeroCuenta'] ?? response['id'] ?? 'creada exitosamente';
+      return cuenta.toString();
+    } catch (e) {
+      _errorMessage = e.toString().replaceAll('Exception: ', '');
+      _isLoading = false;
+      notifyListeners();
+      return null;
+    }
+  }
+
+  Future<bool> reenviar2fa({required String plataforma}) async {
+    if (_pendingCorreo == null) return false;
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await authRepository.reenviar2fa(_pendingCorreo!, plataforma);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString().replaceAll('Exception: ', '');
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
   }
 
   void cancelar2fa() {

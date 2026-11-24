@@ -8,6 +8,7 @@ export 'models/auth/login_request.dart';
 export 'models/auth/login_response.dart';
 export 'models/auth/verificar_2fa_request.dart';
 export 'models/auth/user_session.dart';
+export 'models/cliente/cliente_registro_request.dart';
 export 'models/catalogo/categoria.dart';
 export 'models/catalogo/servicio.dart';
 export 'models/catalogo/producto.dart';
@@ -34,4 +35,5 @@ export 'providers/catalogo_provider.dart';
 export 'providers/pago_provider.dart';
 
 // Utilidades
+export 'utils/app_notification.dart';
 export 'utils/currency_formatter.dart';

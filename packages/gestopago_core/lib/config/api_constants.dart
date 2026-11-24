@@ -11,6 +11,7 @@ class ApiConstants {
   // Endpoints Autenticación y 2FA
   static const String login = '/auth/login';
   static const String verificar2fa = '/auth/verificar-2fa';
+  static const String reenviar2fa = '/auth/reenviar-2fa';
   static const String logout = '/auth/logout';
   static const String estadoSesion = '/auth/estado-sesion';
 

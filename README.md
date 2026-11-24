@@ -137,3 +137,4 @@ Sigue estos pasos ordenados durante la presentación para validar el 100% de la 
 7. **Paso 7: Consistencia en la Web**
    - En el Dashboard Web, dirígete a la sección **Historial de Operaciones**.
    - Comprueba que las operaciones realizadas desde el móvil aparecen reflejadas con exactitud milimétrica.
+

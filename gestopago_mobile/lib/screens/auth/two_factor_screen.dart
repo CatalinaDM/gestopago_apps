@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:gestopago_core/gestopago_core.dart';
 import 'package:provider/provider.dart';
@@ -13,13 +14,47 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
   final TextEditingController _otpController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
+  Timer? _timer;
+  int _segundosRestantes = 90; // 1 minuto y medio de validez (90s)
+  bool _isReenviando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _iniciarTemporizador();
+  }
+
+  void _iniciarTemporizador() {
+    _timer?.cancel();
+    setState(() => _segundosRestantes = 90);
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_segundosRestantes > 0) {
+        setState(() => _segundosRestantes--);
+      } else {
+        timer.cancel();
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _timer?.cancel();
     _otpController.dispose();
     super.dispose();
   }
 
+  String get _tiempoFormateado {
+    final minutos = (_segundosRestantes ~/ 60).toString().padLeft(2, '0');
+    final segundos = (_segundosRestantes % 60).toString().padLeft(2, '0');
+    return '$minutos:$segundos';
+  }
+
   void _onVerificar() async {
+    if (_segundosRestantes <= 0) {
+      AppNotification.showWarning(context, message: 'El código ha expirado. Por favor solicita uno nuevo.');
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) return;
 
     final authProvider = context.read<AuthProvider>();
@@ -31,15 +66,26 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
     if (!mounted) return;
 
     if (success) {
-      // Redirigir al Home
       Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(authProvider.errorMessage ?? 'Código 2FA incorrecto'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppNotification.showError(context, message: authProvider.errorMessage ?? 'Código 2FA incorrecto o expirado');
+    }
+  }
+
+  void _onReenviarCodigo() async {
+    setState(() => _isReenviando = true);
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.reenviar2fa(plataforma: 'MOVIL');
+    setState(() => _isReenviando = false);
+
+    if (!mounted) return;
+
+    if (success) {
+      _otpController.clear();
+      _iniciarTemporizador();
+      AppNotification.showSuccess(context, message: 'Nuevo código de seguridad enviado a tu correo');
+    } else {
+      AppNotification.showError(context, message: authProvider.errorMessage ?? 'Error al reenviar código');
     }
   }
 
@@ -93,7 +139,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Hemos generado un código de seguridad de 6 dígitos para ${authProvider.pendingCorreo ?? 'tu cuenta'}.',
+                  'Hemos enviado un código OTP de 6 dígitos a ${authProvider.pendingCorreo ?? 'tu correo registrado'}.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 14,
@@ -101,51 +147,51 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
-                // Tarjeta con código Demo devuelto por el backend para evaluación docente
-                if (authProvider.demoOtp != null)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 24),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.verified_user_outlined, color: AppColors.accentDark),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Código 2FA Generado por el Servidor:',
-                                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                              ),
-                              Text(
-                                authProvider.demoOtp!,
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
-                                  letterSpacing: 4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            _otpController.text = authProvider.demoOtp!;
-                          },
-                          child: const Text('Auto-llenar', style: TextStyle(color: AppColors.accentDark, fontWeight: FontWeight.bold)),
-                        ),
-                      ],
+                // Indicador visual de Caducidad y Temporizador
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: _segundosRestantes > 0
+                        ? AppColors.surfaceVariant
+                        : AppColors.error.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _segundosRestantes > 0
+                          ? AppColors.accent.withValues(alpha: 0.4)
+                          : AppColors.error,
                     ),
                   ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        _segundosRestantes > 0
+                            ? Icons.timer_outlined
+                            : Icons.error_outline,
+                        color: _segundosRestantes > 0
+                            ? AppColors.accentDark
+                            : AppColors.error,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        _segundosRestantes > 0
+                            ? 'El código caduca en: $_tiempoFormateado'
+                            : 'El código ha expirado',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: _segundosRestantes > 0
+                              ? AppColors.primary
+                              : AppColors.error,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
 
                 TextFormField(
                   controller: _otpController,
@@ -173,7 +219,9 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                 const SizedBox(height: 28),
 
                 ElevatedButton(
-                  onPressed: authProvider.isLoading ? null : _onVerificar,
+                  onPressed: (authProvider.isLoading || _segundosRestantes <= 0)
+                      ? null
+                      : _onVerificar,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
@@ -186,6 +234,28 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                       : const Text('Verificar y Continuar', style: TextStyle(fontSize: 16)),
                 ),
                 const SizedBox(height: 16),
+
+                // Botón de reenvío con indicador de carga
+                TextButton.icon(
+                  onPressed: _isReenviando ? null : _onReenviarCodigo,
+                  icon: _isReenviando
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh, size: 18),
+                  label: Text(
+                    _isReenviando
+                        ? 'Enviando nuevo código...'
+                        : 'Reenviar código a mi correo',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: _segundosRestantes <= 0 ? AppColors.error : AppColors.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
 
                 TextButton(
                   onPressed: () {
@@ -202,4 +272,3 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
     );
   }
 }
-

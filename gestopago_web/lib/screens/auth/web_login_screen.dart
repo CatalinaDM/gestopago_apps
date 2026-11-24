@@ -49,12 +49,7 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
     } else if (success && authProvider.isAuthenticated) {
       Navigator.of(context).pushReplacementNamed('/dashboard');
     } else if (!success && authProvider.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(authProvider.errorMessage!),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppNotification.showError(context, message: authProvider.errorMessage!);
     }
   }
 
@@ -155,7 +150,27 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
                             ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                             : const Text('Ingresar a la Plataforma Web', style: TextStyle(fontSize: 15)),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            '¿No tienes una cuenta?',
+                            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pushNamed('/registro');
+                            },
+                            child: const Text(
+                              'Crear cuenta digital',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.accentDark),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
 
                       const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
