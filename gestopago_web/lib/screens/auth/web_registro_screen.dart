@@ -455,7 +455,7 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 920),
+                constraints: const BoxConstraints(maxWidth: 1020),
                 child: Container(
                   decoration: BoxDecoration(
                     color: AppColors.surface,
@@ -472,13 +472,12 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Encabezado curvo orgánico en Verde Bosque con trazo salvia (misma identidad del Login)
                       Stack(
                         children: [
                           ClipPath(
                             clipper: _RegistroHeaderWaveClipper(),
                             child: Container(
-                              padding: const EdgeInsets.fromLTRB(32, 26, 28, 46),
+                              padding: const EdgeInsets.fromLTRB(34, 28, 30, 50),
                               decoration: const BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [AppColors.primary, AppColors.primaryLight],
@@ -489,7 +488,7 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                               child: Row(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.all(12),
+                                    padding: const EdgeInsets.all(13),
                                     decoration: BoxDecoration(
                                       color: Colors.white.withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(14),
@@ -498,10 +497,10 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                                     child: const Icon(
                                       Icons.account_balance_wallet_rounded,
                                       color: AppColors.accentLight,
-                                      size: 26,
+                                      size: 29,
                                     ),
                                   ),
-                                  const SizedBox(width: 16),
+                                  const SizedBox(width: 18),
                                   const Expanded(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,16 +508,16 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                                         Text(
                                           'Apertura de Cuenta Digital',
                                           style: TextStyle(
-                                            fontSize: 22,
+                                            fontSize: 25,
                                             fontWeight: FontWeight.w800,
                                             color: Colors.white,
                                             letterSpacing: -0.3,
                                           ),
                                         ),
-                                        SizedBox(height: 3),
+                                        SizedBox(height: 5),
                                         Text(
                                           'GestoPago · Completa los 3 pasos para activar tu cuenta segura',
-                                          style: TextStyle(fontSize: 12.5, color: AppColors.accent),
+                                          style: TextStyle(fontSize: 14.5, color: AppColors.accent),
                                         ),
                                       ],
                                     ),
@@ -526,13 +525,16 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                                   OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: Colors.white,
-                                      side: BorderSide(color: AppColors.accent.withValues(alpha: 0.55)),
+                                      side: BorderSide(color: AppColors.accent.withValues(alpha: 0.65), width: 1.3),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
                                     ),
                                     onPressed: () => Navigator.of(context).pop(),
-                                    icon: const Icon(Icons.arrow_back_rounded, size: 17),
-                                    label: const Text('Volver al Login', style: TextStyle(fontSize: 12.5)),
+                                    icon: const Icon(Icons.arrow_back_rounded, size: 19),
+                                    label: const Text(
+                                      'Volver al Login',
+                                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -546,7 +548,7 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                         ],
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(28, 6, 28, 30),
+                        padding: const EdgeInsets.fromLTRB(32, 8, 32, 32),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -567,7 +569,8 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                                 OutlinedButton(
                                   style: OutlinedButton.styleFrom(
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                                    padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
+                                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                                   ),
                                   onPressed: () => setState(() => _currentStep--),
                                   child: const Text('Atrás'),
@@ -580,7 +583,8 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                                   backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                                  textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                                 ),
                                 child: authProvider.isLoading
                                     ? const SizedBox(
@@ -595,9 +599,11 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                         );
                       },
                       steps: [
-                        // PASO 1: PERSONALES
                         Step(
-                          title: const Text('1. Datos Personales'),
+                          title: const Text(
+                            '1. Datos Personales',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary),
+                          ),
                           isActive: _currentStep >= 0,
                           state: _currentStep > 0 ? StepState.complete : StepState.indexed,
                           content: Padding(
@@ -729,7 +735,7 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                                             color: _fechaNacimiento == null ? AppColors.textMuted : AppColors.textPrimary,
                                           ),
                                         ),
-                                        subtitle: const Text('Debes ser mayor de 18 años', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                        subtitle: const Text('Debes ser mayor de 18 años', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                                         trailing: const Icon(Icons.calendar_today, color: AppColors.primary, size: 20),
                                         onTap: () async {
                                           final picked = await showDatePicker(
@@ -869,7 +875,10 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
 
                         // PASO 2: DOMICILIO Y CONTACTO
                         Step(
-                          title: const Text('2. Domicilio y Contacto'),
+                          title: const Text(
+                            '2. Domicilio y Contacto',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary),
+                          ),
                           isActive: _currentStep >= 1,
                           state: _currentStep > 1 ? StepState.complete : StepState.indexed,
                           content: Padding(
@@ -1316,7 +1325,10 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
 
                         // PASO 3: LABORAL Y CONTRASEÑA
                         Step(
-                          title: const Text('3. Información Financiera y Contraseña'),
+                          title: const Text(
+                            '3. Información Financiera y Contraseña',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary),
+                          ),
                           isActive: _currentStep >= 2,
                           state: _currentStep > 2 ? StepState.complete : StepState.indexed,
                           content: Padding(

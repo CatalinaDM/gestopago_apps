@@ -140,9 +140,9 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
   /// Versión escritorio/tablet: tarjeta horizontal dividida por una curva orgánica en S
   Widget _buildWideSplitCard(AuthProvider authProvider) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 960),
+      constraints: const BoxConstraints(maxWidth: 1060),
       child: Container(
-        height: 585,
+        height: 640,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
@@ -216,7 +216,7 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(11),
                               decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(12),
@@ -230,7 +230,7 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
                               ),
                               child: const Icon(
                                 Icons.account_balance_wallet_rounded,
-                                size: 22,
+                                size: 25,
                                 color: AppColors.accentLight,
                               ),
                             ),
@@ -241,7 +241,7 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
                                 Text(
                                   'GestoPago',
                                   style: TextStyle(
-                                    fontSize: 19,
+                                    fontSize: 21,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.primary,
                                     letterSpacing: -0.3,
@@ -250,7 +250,7 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
                                 Text(
                                   'PORTAL FINANCIERO DIGITAL',
                                   style: TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.pine,
                                     letterSpacing: 1.0,
@@ -263,16 +263,14 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
 
                         const Spacer(),
 
-                        // Elemento visual central corporativo
                         _buildShowcaseGraphic(),
 
                         const Spacer(),
 
-                        // Pie izquierdo
                         const Text(
                           '© 2026 GestoPago · Plataforma Segura',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12.5,
                             color: AppColors.textMuted,
                             fontWeight: FontWeight.w500,
                           ),
@@ -422,56 +420,56 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
                       'CUENTA DIGITAL',
                       style: TextStyle(
                         color: AppColors.accentLight,
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.9,
                       ),
                     ),
                   ),
-                  const Icon(Icons.contactless_rounded, color: Colors.white60, size: 22),
+                  const Icon(Icons.contactless_rounded, color: Colors.white60, size: 24),
                 ],
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 24),
               const Text(
                 '••••  ••••  4820',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 18,
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
                   fontFamily: 'monospace',
                   letterSpacing: 2.2,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Pagos · Recargas · Transferencias',
-                    style: TextStyle(color: AppColors.accent, fontSize: 11.5),
+                    style: TextStyle(color: AppColors.accent, fontSize: 13),
                   ),
-                  Icon(Icons.verified_user_rounded, color: AppColors.accentLight, size: 18),
+                  Icon(Icons.verified_user_rounded, color: AppColors.accentLight, size: 20),
                 ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 26),
         const Text(
           'Gestiona tus pagos con seguridad y control total.',
           style: TextStyle(
-            fontSize: 16.5,
+            fontSize: 18,
             fontWeight: FontWeight.w800,
             color: AppColors.primary,
             height: 1.3,
             letterSpacing: -0.2,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         _featureRow(Icons.bolt_rounded, 'Pagos de servicios y recargas en tiempo real'),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         _featureRow(Icons.lock_outline_rounded, 'Autenticación 2FA y NIP personal de 4 dígitos'),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         _featureRow(Icons.credit_score_rounded, 'Enciende o apaga tu tarjeta cuando lo necesites'),
       ],
     );
@@ -481,18 +479,18 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(5),
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             color: AppColors.accentLight,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 14, color: AppColors.pine),
+          child: Icon(icon, size: 16, color: AppColors.pine),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 11),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
           ),
         ),
       ],
@@ -524,48 +522,48 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
           const Text(
             'Iniciar Sesión',
             style: TextStyle(
-              fontSize: 28,
+              fontSize: 31,
               fontWeight: FontWeight.w800,
               color: Colors.white,
               letterSpacing: -0.4,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           const Text(
             'Ingresa tus credenciales para acceder a tu cuenta',
-            style: TextStyle(fontSize: 13, color: AppColors.accent),
+            style: TextStyle(fontSize: 14.5, color: AppColors.accent),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 30),
 
           const Padding(
-            padding: EdgeInsets.only(left: 12, bottom: 6),
+            padding: EdgeInsets.only(left: 12, bottom: 7),
             child: Text(
               'Correo Electrónico',
-              style: TextStyle(color: AppColors.accentLight, fontSize: 12.5, fontWeight: FontWeight.w600),
+              style: TextStyle(color: AppColors.accentLight, fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
           TextFormField(
             controller: _correoController,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             keyboardType: TextInputType.emailAddress,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            style: const TextStyle(color: Colors.white, fontSize: 15.5),
             cursorColor: AppColors.accentLight,
             decoration: InputDecoration(
               hintText: 'usuario@correo.com',
-              hintStyle: TextStyle(color: AppColors.accent.withValues(alpha: 0.65), fontSize: 13.5),
+              hintStyle: TextStyle(color: AppColors.accent.withValues(alpha: 0.65), fontSize: 14.5),
               filled: true,
               fillColor: AppColors.primaryDark,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 17),
               prefixIcon: const Padding(
-                padding: EdgeInsets.only(left: 8),
-                child: Icon(Icons.email_outlined, color: AppColors.accent, size: 19),
+                padding: EdgeInsets.only(left: 10),
+                child: Icon(Icons.email_outlined, color: AppColors.accent, size: 21),
               ),
               border: inputBorder,
               enabledBorder: inputBorder,
               focusedBorder: focusedBorder,
               errorBorder: errorBorder,
               focusedErrorBorder: errorBorder,
-              errorStyle: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 12),
+              errorStyle: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 12.5),
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return 'El correo electrónico es obligatorio';
@@ -574,39 +572,39 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
               return null;
             },
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           const Padding(
-            padding: EdgeInsets.only(left: 12, bottom: 6),
+            padding: EdgeInsets.only(left: 12, bottom: 7),
             child: Text(
               'Contraseña',
-              style: TextStyle(color: AppColors.accentLight, fontSize: 12.5, fontWeight: FontWeight.w600),
+              style: TextStyle(color: AppColors.accentLight, fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
           TextFormField(
             controller: _passwordController,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             obscureText: _obscure,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            style: const TextStyle(color: Colors.white, fontSize: 15.5),
             cursorColor: AppColors.accentLight,
             onFieldSubmitted: (_) => authProvider.isLoading ? null : _onLogin(),
             decoration: InputDecoration(
               hintText: '••••••••',
-              hintStyle: TextStyle(color: AppColors.accent.withValues(alpha: 0.65), fontSize: 13.5),
+              hintStyle: TextStyle(color: AppColors.accent.withValues(alpha: 0.65), fontSize: 14.5),
               filled: true,
               fillColor: AppColors.primaryDark,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 17),
               prefixIcon: const Padding(
-                padding: EdgeInsets.only(left: 8),
-                child: Icon(Icons.lock_outline_rounded, color: AppColors.accent, size: 19),
+                padding: EdgeInsets.only(left: 10),
+                child: Icon(Icons.lock_outline_rounded, color: AppColors.accent, size: 21),
               ),
               suffixIcon: Padding(
-                padding: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.only(right: 8),
                 child: IconButton(
                   icon: Icon(
                     _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                     color: AppColors.accent,
-                    size: 19,
+                    size: 21,
                   ),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
@@ -616,7 +614,7 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
               focusedBorder: focusedBorder,
               errorBorder: errorBorder,
               focusedErrorBorder: errorBorder,
-              errorStyle: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 12),
+              errorStyle: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 12.5),
             ),
             validator: (v) {
               if (v == null || v.isEmpty) return 'La contraseña es obligatoria';
@@ -624,11 +622,10 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
               return null;
             },
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 30),
 
-          // Botón principal en Salvia Refinada / Acento Claro de la app
           SizedBox(
-            height: 48,
+            height: 52,
             child: ElevatedButton(
               onPressed: authProvider.isLoading ? null : () => _onLogin(),
               style: ElevatedButton.styleFrom(
@@ -637,7 +634,7 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
                 disabledBackgroundColor: AppColors.sage.withValues(alpha: 0.45),
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 0.1),
+                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 0.1),
               ),
               child: authProvider.isLoading
                   ? const SizedBox(
@@ -648,20 +645,20 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
                   : const Text('Ingresar a la Plataforma'),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Text(
                 '¿No tienes una cuenta?',
-                style: TextStyle(fontSize: 13, color: AppColors.accent),
+                style: TextStyle(fontSize: 14.5, color: AppColors.accent),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pushNamed('/registro'),
                 child: const Text(
                   'Crear cuenta digital',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.accentLight),
+                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.accentLight),
                 ),
               ),
             ],
@@ -673,11 +670,11 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
           const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.shield_outlined, size: 15, color: AppColors.accentLight),
-              SizedBox(width: 6),
+              Icon(Icons.shield_outlined, size: 16, color: AppColors.accentLight),
+              SizedBox(width: 7),
               Text(
                 'Protegido con verificación 2FA y sesión única',
-                style: TextStyle(fontSize: 11.5, color: AppColors.accent),
+                style: TextStyle(fontSize: 13, color: AppColors.accent),
               ),
             ],
           ),
