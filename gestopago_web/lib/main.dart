@@ -22,6 +22,7 @@ void main() async {
   final authRepo = AuthRepository(apiClient: apiClient);
   final catalogoRepo = CatalogoRepository(apiClient: apiClient);
   final pagoRepo = PagoRepository(apiClient: apiClient);
+  final adminRepo = AdminRepository(apiClient: apiClient);
 
   authProvider = AuthProvider(
     authRepository: authRepo,
@@ -30,6 +31,7 @@ void main() async {
 
   final catalogoProvider = CatalogoProvider(catalogoRepository: catalogoRepo);
   final pagoProvider = PagoProvider(pagoRepository: pagoRepo);
+  final adminProvider = AdminProvider(adminRepository: adminRepo);
 
   runApp(
     MultiProvider(
@@ -37,6 +39,7 @@ void main() async {
         ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: catalogoProvider),
         ChangeNotifierProvider.value(value: pagoProvider),
+        ChangeNotifierProvider.value(value: adminProvider),
       ],
       child: const GestoPagoWebApp(),
     ),

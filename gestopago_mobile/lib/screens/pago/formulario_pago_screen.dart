@@ -59,8 +59,14 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
     final cuenta = pagoProvider.selectedCuenta;
 
     if (cuenta == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No tienes una cuenta bancaria activa seleccionada')),
+      AppNotification.showWarning(context, message: 'No tienes una cuenta bancaria activa seleccionada');
+      return;
+    }
+
+    if (!cuenta.activo) {
+      AppNotification.showWarning(
+        context,
+        message: 'Tu tarjeta/cuenta está apagada. Enciéndela desde "Mi Cuenta" para poder realizar pagos.',
       );
       return;
     }
@@ -110,12 +116,14 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
     if (!mounted) return;
 
     if (comprobante != null) {
+      final logoDataUri = context.read<CatalogoProvider>().getLogo(widget.servicio.idServicio)?.dataUri;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ComprobanteScreen(
             comprobante: comprobante,
             nombreServicio: widget.servicio.servicio,
             nombreProducto: widget.producto.producto,
+            logoDataUri: logoDataUri,
           ),
         ),
       );

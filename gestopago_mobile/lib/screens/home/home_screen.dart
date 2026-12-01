@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gestopago_core/gestopago_core.dart';
 import 'package:provider/provider.dart';
+import '../admin/admin_screen.dart';
 import '../catalogo/catalogo_screen.dart';
 import '../historial/historial_screen.dart';
 import '../perfil/perfil_screen.dart';
@@ -15,15 +16,27 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    CatalogoScreen(),
-    HistorialScreen(),
-    PerfilScreen(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<PagoProvider>().cargarPerfilCompleto();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final bool isAdmin = authProvider.userSession?.isAdmin == true;
+
+    final List<Widget> screens = [
+      const CatalogoScreen(),
+      const HistorialScreen(),
+      const PerfilScreen(),
+      if (isAdmin) const AdminScreen(),
+    ];
+
+    final int safeIndex = _currentIndex < screens.length ? _currentIndex : 0;
 
     // Listener reactivo de revocación de sesión desde otro dispositivo
     if (authProvider.sessionRevokedMessage != null) {
@@ -58,35 +71,47 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
+        index: safeIndex,
+        children: screens,
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        selectedItemColor: AppColors.primary,
-        unselectedItemColor: AppColors.textMuted,
-        backgroundColor: Colors.white,
-        elevation: 8,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.storefront_outlined),
-            activeIcon: Icon(Icons.storefront_rounded),
-            label: 'Catálogo',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.receipt_long_outlined),
-            activeIcon: Icon(Icons.receipt_long_rounded),
-            label: 'Historial',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person_rounded),
-            label: 'Mi Cuenta',
-          ),
-        ],
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: safeIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          selectedItemColor: AppColors.primary,
+          unselectedItemColor: AppColors.textMuted,
+          backgroundColor: Colors.white,
+          type: BottomNavigationBarType.fixed,
+          elevation: 0,
+          items: [
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.storefront_outlined),
+              activeIcon: Icon(Icons.storefront_rounded),
+              label: 'Catálogo',
+            ),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.receipt_long_outlined),
+              activeIcon: Icon(Icons.receipt_long_rounded),
+              label: 'Historial',
+            ),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person_rounded),
+              label: 'Mi Cuenta',
+            ),
+            if (isAdmin)
+              const BottomNavigationBarItem(
+                icon: Icon(Icons.admin_panel_settings_outlined),
+                activeIcon: Icon(Icons.admin_panel_settings_rounded),
+                label: 'Admin',
+              ),
+          ],
+        ),
       ),
     );
   }
 }
-

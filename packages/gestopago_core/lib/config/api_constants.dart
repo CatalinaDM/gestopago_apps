@@ -2,7 +2,7 @@ class ApiConstants {
   // En emulador Android se usa 10.0.2.2 para localhost; en Web y pruebas directas localhost:8081
   static const String defaultLocalUrl = 'http://localhost:8081';
   static const String androidEmulatorUrl = 'http://10.0.2.2:8081';
-  
+
   static String get baseUrl {
     // Permite sobreescribir vía variable de entorno o fallback seguro
     return defaultLocalUrl;
@@ -22,12 +22,29 @@ class ApiConstants {
   static const String catalogoServicioLogo = '/catalogo/servicio-logo';
 
   // Endpoints Pagos y Compras
-  static const String autorizarNip = '/pagos/autorizar-nip';
   static const String realizarPago = '/pagos/servicios';
   static const String historialCompras = '/pagos/historial';
   static const String detalleCompra = '/pagos/historial/detalle';
 
-  // Endpoints Cuentas
-  static const String misCuentas = '/cuentas/me';
-}
+  // Endpoints Clientes
+  static const String clientes = '/clientes';
+  static const String miPerfil = '/clientes/me';
+  static const String consultarClientes = '/clientes/consulta';
+  static const String cambiarEstadoCliente = '/clientes/estado';
 
+  // Endpoints Cuentas Bancarias
+  static const String misCuentas = '/cuentas/me';
+  static const String consultarCuenta = '/cuentas/consulta';
+  static const String consultarSaldo = '/cuentas/saldo';
+  static const String depositarCuenta = '/cuentas/depositar';
+  static const String cuentasActivas = '/cuentas/activas';
+  static const String cambiarEstadoCuenta = '/cuentas/estado';
+
+  // Endpoints Usuarios, Seguridad y NIP
+  static const String estadoNip = '/usuarios/nip/estado';
+  static const String configurarNip = '/usuarios/nip/configurar';
+  static const String actualizarNip = '/usuarios/nip/actualizar';
+  static const String actualizarPassword = '/usuarios/actualizar-password';
+  static const String consultarUsuario = '/usuarios/consulta';
+  static const String desbloquearUsuario = '/usuarios/desbloquear';
+}

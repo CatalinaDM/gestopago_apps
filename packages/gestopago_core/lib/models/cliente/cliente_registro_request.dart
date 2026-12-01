@@ -61,7 +61,7 @@ class ClienteRegistroRequest {
     required this.rfc,
     required this.sexo,
     this.nacionalidad = 'Mexicana',
-    this.estadoCivil = 'Soltero',
+    this.estadoCivil = 'Soltero(a)',
     required this.email,
     required this.telefonoMovil,
     this.telefonoAlternativo,

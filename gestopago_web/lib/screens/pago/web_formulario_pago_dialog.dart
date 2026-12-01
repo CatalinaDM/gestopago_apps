@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gestopago_core/gestopago_core.dart';
 import 'package:provider/provider.dart';
 import '../../widgets/web_service_logo_image.dart';
@@ -24,7 +25,11 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
   final TextEditingController _referenciaController = TextEditingController();
   final TextEditingController _montoController = TextEditingController();
   final TextEditingController _nipController = TextEditingController();
-  bool _isLoadingNip = false;
+  final TextEditingController _confirmarNipController = TextEditingController();
+
+  bool _obscureNip = true;
+  bool _obscureConfirmarNip = true;
+  bool _estadoNipCargado = false;
 
   @override
   void initState() {
@@ -40,6 +45,13 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
     } else if (widget.producto.modoCaptura == 'PREPAGO_PIN') {
       _telefonoController.text = '5555555551';
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await context.read<PagoProvider>().cargarEstadoNip();
+      if (mounted) {
+        setState(() => _estadoNipCargado = true);
+      }
+    });
   }
 
   @override
@@ -48,25 +60,8 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
     _referenciaController.dispose();
     _montoController.dispose();
     _nipController.dispose();
+    _confirmarNipController.dispose();
     super.dispose();
-  }
-
-  void _solicitarNipSoftToken() async {
-    setState(() => _isLoadingNip = true);
-    final pagoProvider = context.read<PagoProvider>();
-    final double monto = double.tryParse(_montoController.text.trim()) ?? (widget.producto.precio ?? 0.0);
-    final nip = await pagoProvider.obtenerNipTransaccional(monto: monto);
-    setState(() => _isLoadingNip = false);
-
-    if (nip != null) {
-      _nipController.text = nip;
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Usa tu NIP transaccional configurado (ej. 1234)')),
-        );
-      }
-    }
   }
 
   void _onPagar() async {
@@ -76,10 +71,38 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
     final cuenta = pagoProvider.selectedCuenta;
 
     if (cuenta == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No tienes una cuenta activa seleccionada')),
+      AppNotification.showWarning(context, message: 'No tienes una cuenta activa seleccionada');
+      return;
+    }
+
+    if (!cuenta.activo) {
+      AppNotification.showWarning(
+        context,
+        message: 'Tu tarjeta/cuenta está apagada. Enciéndela desde "Mi Perfil y Seguridad" para realizar pagos.',
       );
       return;
+    }
+
+    final String nipIngresado = _nipController.text.trim();
+
+    // Si es la primera vez y el usuario aún no tiene NIP, lo creamos primero
+    if (!pagoProvider.tieneNipConfigurado) {
+      final creado = await pagoProvider.configurarNip(
+        nipNuevo: nipIngresado,
+        confirmarNip: _confirmarNipController.text.trim(),
+      );
+      if (!mounted) return;
+      if (!creado) {
+        AppNotification.showError(
+          context,
+          message: pagoProvider.errorMessage ?? 'No se pudo crear el NIP de seguridad',
+        );
+        return;
+      }
+      AppNotification.showSuccess(
+        context,
+        message: 'NIP de seguridad creado. Procesando tu pago...',
+      );
     }
 
     final double monto = double.tryParse(_montoController.text.trim()) ?? (widget.producto.precio ?? 0.0);
@@ -90,7 +113,7 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
       telefono: widget.producto.requiereTelefono ? _telefonoController.text.trim() : null,
       referencia: widget.producto.requiereReferencia ? _referenciaController.text.trim() : null,
       monto: monto,
-      pin: _nipController.text.trim(),
+      pin: nipIngresado,
     );
 
     final comprobante = await pagoProvider.ejecutarPago(req);
@@ -98,6 +121,7 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
     if (!mounted) return;
 
     if (comprobante != null) {
+      final logoDataUri = context.read<CatalogoProvider>().getLogo(widget.servicio.idServicio)?.dataUri;
       Navigator.of(context).pop(); // Cerrar formulario
       showDialog(
         context: context,
@@ -105,14 +129,13 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
           comprobante: comprobante,
           nombreServicio: widget.servicio.servicio,
           nombreProducto: widget.producto.producto,
+          logoDataUri: logoDataUri,
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(pagoProvider.errorMessage ?? 'Error al procesar el pago'),
-          backgroundColor: AppColors.error,
-        ),
+      AppNotification.showError(
+        context,
+        message: pagoProvider.errorMessage ?? 'Error al procesar el pago',
       );
     }
   }
@@ -123,6 +146,10 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
     final pagoProvider = context.watch<PagoProvider>();
     final logo = catalogoProvider.getLogo(widget.servicio.idServicio);
     final cuenta = pagoProvider.selectedCuenta;
+
+    final bool cargandoEstado = !_estadoNipCargado || pagoProvider.isLoadingNip;
+    final bool necesitaCrearNip = !cargandoEstado && !pagoProvider.tieneNipConfigurado;
+    final bool estaOcupado = pagoProvider.isProcessingPago || pagoProvider.isSavingNip || cargandoEstado;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -139,19 +166,33 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
                 children: [
                   Row(
                     children: [
-                      WebServiceLogoImage(dataUri: logo?.dataUri, serviceName: widget.servicio.servicio, size: 50),
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: WebServiceLogoImage(dataUri: logo?.dataUri, serviceName: widget.servicio.servicio, size: 42),
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(widget.producto.producto, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary)),
-                            Text(widget.servicio.servicio, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                            Text(
+                              widget.producto.producto,
+                              style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                            ),
+                            Text(
+                              widget.servicio.servicio,
+                              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                            ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close),
+                        icon: const Icon(Icons.close_rounded),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],
@@ -160,18 +201,24 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
 
                   if (cuenta != null)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                       margin: const EdgeInsets.only(bottom: 16),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Cuenta: •••• ${cuenta.numeroCuenta.substring(cuenta.numeroCuenta.length - 4)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                          Text('Saldo: ${CurrencyFormatter.formatMoney(cuenta.saldo)}', style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 13)),
+                          Text(
+                            'Cuenta: •••• ${cuenta.numeroCuenta.substring(cuenta.numeroCuenta.length - 4)}',
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.primary),
+                          ),
+                          Text(
+                            'Saldo: ${CurrencyFormatter.formatMoney(cuenta.saldo)}',
+                            style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w700, fontSize: 13),
+                          ),
                         ],
                       ),
                     ),
@@ -183,18 +230,26 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
                       controller: _telefonoController,
                       keyboardType: TextInputType.phone,
                       maxLength: 10,
-                      decoration: const InputDecoration(hintText: '5512345678', counterText: '', prefixIcon: Icon(Icons.phone_android_outlined)),
-                      validator: (v) => v == null || v.trim().length != 10 ? 'El teléfono debe tener 10 dígitos' : null,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(
+                        hintText: 'Ej. 5512345678',
+                        counterText: '',
+                        prefixIcon: Icon(Icons.phone_android_rounded),
+                      ),
+                      validator: (v) => v == null || v.trim().length != 10 ? 'Ingresa 10 dígitos' : null,
                     ),
                     const SizedBox(height: 14),
                   ],
 
                   if (widget.producto.requiereReferencia) ...[
-                    Text('${widget.producto.etiquetaCampo}:', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    const Text('Número de Referencia / Servicio:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _referenciaController,
-                      decoration: InputDecoration(hintText: 'Ingresa tu ${widget.producto.etiquetaCampo.toLowerCase()}', prefixIcon: const Icon(Icons.receipt_long_outlined)),
+                      decoration: const InputDecoration(
+                        hintText: 'Ingresa tu referencia',
+                        prefixIcon: Icon(Icons.tag_rounded),
+                      ),
                       validator: (v) => v == null || v.trim().length < 4 ? 'Ingresa una referencia válida' : null,
                     ),
                     const SizedBox(height: 14),
@@ -216,46 +271,172 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('NIP Transaccional (4 dígitos):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                      TextButton.icon(
-                        onPressed: _isLoadingNip ? null : _solicitarNipSoftToken,
-                        icon: const Icon(Icons.vpn_key_outlined, size: 16),
-                        label: const Text('Auto-llenar NIP', style: TextStyle(fontSize: 12)),
+                  // Sección de NIP de Seguridad (Crear si es nuevo / Ingresar si ya tiene)
+                  if (cargandoEstado)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                          SizedBox(width: 10),
+                          Text('Verificando estado de NIP...', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  TextFormField(
-                    controller: _nipController,
-                    keyboardType: TextInputType.number,
-                    maxLength: 4,
-                    obscureText: true,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8),
-                    decoration: const InputDecoration(hintText: '••••', counterText: ''),
-                    validator: (v) => v == null || v.trim().length != 4 ? 'Ingresa el NIP de 4 dígitos' : null,
-                  ),
+                    )
+                  else if (necesitaCrearNip) ...[
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0FDFA),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFF99F6E4)),
+                      ),
+                      child: const Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.shield_outlined, color: AppColors.accentDark, size: 22),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Crea tu NIP de Seguridad',
+                                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                                ),
+                                SizedBox(height: 3),
+                                Text(
+                                  'Aún no tienes un NIP configurado. Elige un código personal de 4 dígitos para autorizar este y tus futuros pagos.',
+                                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.35),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Text('Nuevo NIP de Seguridad (4 dígitos):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      controller: _nipController,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      obscureText: _obscureNip,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8, color: AppColors.primary),
+                      decoration: InputDecoration(
+                        hintText: '••••',
+                        counterText: '',
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
+                        suffixIcon: IconButton(
+                          icon: Icon(_obscureNip ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                          onPressed: () => setState(() => _obscureNip = !_obscureNip),
+                        ),
+                      ),
+                      validator: (v) => v == null || v.trim().length != 4 ? 'Crea un NIP de 4 dígitos numéricos' : null,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text('Confirmar NIP de Seguridad:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      controller: _confirmarNipController,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      obscureText: _obscureConfirmarNip,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8, color: AppColors.primary),
+                      decoration: InputDecoration(
+                        hintText: '••••',
+                        counterText: '',
+                        prefixIcon: const Icon(Icons.verified_user_outlined),
+                        suffixIcon: IconButton(
+                          icon: Icon(_obscureConfirmarNip ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                          onPressed: () => setState(() => _obscureConfirmarNip = !_obscureConfirmarNip),
+                        ),
+                      ),
+                      validator: (v) {
+                        if (v == null || v.trim().length != 4) return 'Confirma tu NIP de 4 dígitos';
+                        if (v.trim() != _nipController.text.trim()) return 'Los NIP ingresados no coinciden';
+                        return null;
+                      },
+                    ),
+                  ] else ...[
+                    if (pagoProvider.nipBloqueado)
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.errorBackground,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFFECACA)),
+                        ),
+                        child: const Row(
+                          children: [
+                            Icon(Icons.lock_clock_outlined, color: AppColors.error, size: 18),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Tu NIP está bloqueado temporalmente por intentos fallidos. Intenta nuevamente más tarde.',
+                                style: TextStyle(fontSize: 12, color: Color(0xFF991B1B)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const Text('NIP de Seguridad (4 dígitos):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      controller: _nipController,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      obscureText: _obscureNip,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8, color: AppColors.primary),
+                      decoration: InputDecoration(
+                        hintText: '••••',
+                        counterText: '',
+                        prefixIcon: const Icon(Icons.pin_outlined),
+                        suffixIcon: IconButton(
+                          icon: Icon(_obscureNip ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                          onPressed: () => setState(() => _obscureNip = !_obscureNip),
+                        ),
+                      ),
+                      validator: (v) => v == null || v.trim().length != 4 ? 'Ingresa tu NIP de 4 dígitos' : null,
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Puedes modificar tu NIP en cualquier momento desde el apartado Mi Perfil.',
+                      style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                    ),
+                  ],
+
                   const SizedBox(height: 24),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: estaOcupado ? null : () => Navigator.of(context).pop(),
                         child: const Text('Cancelar'),
                       ),
                       const SizedBox(width: 12),
                       ElevatedButton(
-                        onPressed: pagoProvider.isProcessingPago ? null : _onPagar,
+                        onPressed: (estaOcupado || pagoProvider.nipBloqueado) ? null : _onPagar,
                         style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14)),
-                        child: pagoProvider.isProcessingPago
-                            ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                            : const Text('Confirmar y Pagar'),
+                        child: (pagoProvider.isProcessingPago || pagoProvider.isSavingNip)
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : Text(necesitaCrearNip ? 'Crear NIP y Pagar' : 'Confirmar y Pagar'),
                       ),
                     ],
                   ),
@@ -268,4 +449,3 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
     );
   }
 }
-

@@ -132,30 +132,38 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   Widget build(BuildContext context) {
     final catalogoProvider = context.watch<CatalogoProvider>();
     final pagoProvider = context.watch<PagoProvider>();
+    final authProvider = context.watch<AuthProvider>();
     final cuenta = pagoProvider.selectedCuenta;
+    final perfil = pagoProvider.clientePerfil;
+    final String saludo = perfil != null
+        ? perfil.saludoPersonalizado
+        : (authProvider.userSession?.isAdmin == true ? 'Bienvenido, Administrador' : 'GestoPago');
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Catálogo de Servicios'),
+        title: Text(saludo),
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
         child: Column(
           children: [
-            // Banner de Cuenta y Saldo
+            // Banner de Cuenta y Saldo (Tarjeta bancaria formal)
             if (cuenta != null)
               Container(
-                margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                margin: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryLight],
+                    colors: [AppColors.primary, Color(0xFF133457)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
+                  border: const Border(
+                    bottom: BorderSide(color: AppColors.accent, width: 3),
+                  ),
                   boxShadow: [
-                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.2), blurRadius: 10, offset: const Offset(0, 4)),
+                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.18), blurRadius: 14, offset: const Offset(0, 6)),
                   ],
                 ),
                 child: Row(
@@ -164,17 +172,27 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
-                          child: const Icon(Icons.account_balance_wallet_outlined, color: AppColors.accent, size: 22),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                          ),
+                          child: const Icon(Icons.account_balance_wallet_rounded, color: AppColors.accent, size: 22),
                         ),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Cuenta Activa', style: TextStyle(color: Colors.white70, fontSize: 11)),
-                            Text('•••• ${cuenta.numeroCuenta.substring(cuenta.numeroCuenta.length - 4)}',
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                            const Text(
+                              'CUENTA ACTIVA',
+                              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '•••• ${cuenta.numeroCuenta.substring(cuenta.numeroCuenta.length - 4)}',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14.5),
+                            ),
                           ],
                         ),
                       ],
@@ -182,10 +200,14 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Text('Saldo Disponible', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                        const Text(
+                          'SALDO DISPONIBLE',
+                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+                        ),
+                        const SizedBox(height: 2),
                         Text(
                           CurrencyFormatter.formatMoney(cuenta.saldo),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
                         ),
                       ],
                     ),
