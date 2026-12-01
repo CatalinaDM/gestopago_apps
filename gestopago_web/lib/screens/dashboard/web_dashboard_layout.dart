@@ -14,15 +14,31 @@ class WebDashboardLayout extends StatefulWidget {
   State<WebDashboardLayout> createState() => _WebDashboardLayoutState();
 }
 
-class _WebDashboardLayoutState extends State<WebDashboardLayout> {
+class _WebDashboardLayoutState extends State<WebDashboardLayout> with WidgetsBindingObserver {
   int _selectedIndex = 0;
+  bool _mostrandoDialogoRevocacion = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PagoProvider>().cargarPerfilCompleto();
+      context.read<AuthProvider>().verificarSesionActiva();
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<AuthProvider>().verificarSesionActiva();
+    }
   }
 
   @override
@@ -47,10 +63,11 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
 
     final int safeIndex = _selectedIndex < views.length ? _selectedIndex : 0;
 
-    // Listener reactivo si la sesión fue revocada por iniciar en Móvil
-    if (authProvider.sessionRevokedMessage != null) {
+    if (authProvider.sessionRevokedMessage != null && !_mostrandoDialogoRevocacion) {
+      _mostrandoDialogoRevocacion = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final msg = authProvider.sessionRevokedMessage!;
+        if (!mounted) return;
+        final msg = authProvider.sessionRevokedMessage ?? 'Tu sesión ha sido finalizada.';
         authProvider.limpiarAlertaSesionRevocada();
         showDialog(
           context: context,
@@ -67,6 +84,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
             actions: [
               ElevatedButton(
                 onPressed: () {
+                  _mostrandoDialogoRevocacion = false;
                   Navigator.of(ctx).pop();
                   Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
                 },
@@ -122,7 +140,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                           ),
                           Text(
                             isAdmin ? 'Portal Administrativo' : 'Portal Web',
-                            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, fontWeight: FontWeight.w500),
+                            style: const TextStyle(color: AppColors.accent, fontSize: 11.5, fontWeight: FontWeight.w500),
                           ),
                         ],
                       ),
@@ -150,7 +168,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                             const Text(
                               'SALDO DISPONIBLE',
                               style: TextStyle(
-                                color: Color(0xFF94A3B8),
+                                color: AppColors.accent,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.7,
@@ -190,7 +208,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                             const SizedBox(width: 6),
                             Text(
                               'Cuenta •••• ${cuenta.numeroCuenta.substring(cuenta.numeroCuenta.length - 4)}',
-                              style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w500),
+                              style: const TextStyle(color: Color(0xFFD6E0DA), fontSize: 12, fontWeight: FontWeight.w500),
                             ),
                           ],
                         ),
@@ -209,7 +227,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                           padding: EdgeInsets.fromLTRB(20, 6, 20, 6),
                           child: Text(
                             'MENÚ PRINCIPAL',
-                            style: TextStyle(color: Color(0xFF64748B), fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                            style: TextStyle(color: AppColors.sage, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.8),
                           ),
                         ),
                         _buildNavItem(

@@ -28,6 +28,7 @@ class ApiConstants {
 
   // Endpoints Clientes
   static const String clientes = '/clientes';
+  static const String verificarCorreo = '/clientes/verificar-correo';
   static const String miPerfil = '/clientes/me';
   static const String consultarClientes = '/clientes/consulta';
   static const String cambiarEstadoCliente = '/clientes/estado';

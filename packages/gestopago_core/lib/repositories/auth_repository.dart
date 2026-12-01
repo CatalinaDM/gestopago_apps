@@ -88,15 +88,43 @@ class AuthRepository {
     }
   }
 
-  Future<bool> verificarEstadoSesion() async {
+  Future<bool> verificarCorreoDisponible(String correo) async {
     try {
-      final response = await apiClient.dio.post(ApiConstants.estadoSesion, data: {});
+      final response = await apiClient.dio.post(
+        ApiConstants.verificarCorreo,
+        data: {'correo': correo.trim()},
+      );
       if (response.data is Map) {
-        return response.data['sesionActiva'] == true;
+        return response.data['disponible'] == true;
       }
       return true;
     } catch (_) {
       return true;
+    }
+  }
+
+  Future<Map<String, dynamic>?> verificarEstadoSesion() async {
+    try {
+      final response = await apiClient.dio.post(ApiConstants.estadoSesion, data: {});
+      if (response.data is Map<String, dynamic>) {
+        return response.data as Map<String, dynamic>;
+      }
+      if (response.data is Map) {
+        return Map<String, dynamic>.from(response.data as Map);
+      }
+      return null;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        final data = e.response?.data;
+        final mensaje = data is Map ? data['mensaje']?.toString() : null;
+        return {
+          'sesionActiva': false,
+          if (mensaje != null && mensaje.isNotEmpty) 'mensaje': mensaje,
+        };
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 }

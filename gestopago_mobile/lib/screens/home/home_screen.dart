@@ -13,15 +13,31 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
+  bool _mostrandoDialogoRevocacion = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PagoProvider>().cargarPerfilCompleto();
+      context.read<AuthProvider>().verificarSesionActiva();
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<AuthProvider>().verificarSesionActiva();
+    }
   }
 
   @override
@@ -38,10 +54,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final int safeIndex = _currentIndex < screens.length ? _currentIndex : 0;
 
-    // Listener reactivo de revocación de sesión desde otro dispositivo
-    if (authProvider.sessionRevokedMessage != null) {
+    if (authProvider.sessionRevokedMessage != null && !_mostrandoDialogoRevocacion) {
+      _mostrandoDialogoRevocacion = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final msg = authProvider.sessionRevokedMessage!;
+        if (!mounted) return;
+        final msg = authProvider.sessionRevokedMessage ?? 'Tu sesión ha sido finalizada.';
         authProvider.limpiarAlertaSesionRevocada();
         showDialog(
           context: context,
@@ -58,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
             actions: [
               ElevatedButton(
                 onPressed: () {
+                  _mostrandoDialogoRevocacion = false;
                   Navigator.of(ctx).pop();
                   Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
                 },

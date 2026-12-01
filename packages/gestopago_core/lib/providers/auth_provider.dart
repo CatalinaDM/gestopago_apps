@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../models/auth/login_request.dart';
@@ -25,8 +26,9 @@ class AuthProvider extends ChangeNotifier {
   bool _requiereConfirmacionCierre = false;
   String? _plataformaEnConflicto;
 
-  // Notificación de sesión revocada desde otro dispositivo
   String? _sessionRevokedMessage;
+  Timer? _sessionMonitorTimer;
+  bool _verificandoSesion = false;
 
   AuthProvider({
     required this.authRepository,
@@ -52,13 +54,52 @@ class AuthProvider extends ChangeNotifier {
       try {
         _userSession = UserSession.fromJson(jsonDecode(sessionJson) as Map<String, dynamic>);
         notifyListeners();
+        _iniciarMonitoreoSesion();
+        unawaited(verificarSesionActiva());
       } catch (e) {
         await storageService.clearAll();
       }
     }
   }
 
+  void _iniciarMonitoreoSesion() {
+    _sessionMonitorTimer?.cancel();
+    _sessionMonitorTimer = Timer.periodic(
+      const Duration(seconds: 8),
+      (_) => unawaited(verificarSesionActiva()),
+    );
+  }
+
+  void _detenerMonitoreoSesion() {
+    _sessionMonitorTimer?.cancel();
+    _sessionMonitorTimer = null;
+  }
+
+  Future<void> verificarSesionActiva() async {
+    if (_userSession == null || _verificandoSesion || _sessionRevokedMessage != null) {
+      return;
+    }
+    _verificandoSesion = true;
+    try {
+      final estado = await authRepository.verificarEstadoSesion();
+      if (_userSession != null && estado != null && estado['sesionActiva'] == false) {
+        final mensajeServidor = estado['mensaje']?.toString();
+        final plataformaActiva = estado['plataformaActiva']?.toString();
+        final mensaje = (mensajeServidor != null && mensajeServidor.isNotEmpty)
+            ? mensajeServidor
+            : (plataformaActiva != null && plataformaActiva.isNotEmpty)
+                ? 'Tu sesión ha sido finalizada porque se inició sesión en otro dispositivo ($plataformaActiva).'
+                : 'Tu sesión ha sido finalizada. Por favor, inicia sesión nuevamente.';
+        notificarSesionRevocada(mensaje);
+      }
+    } finally {
+      _verificandoSesion = false;
+    }
+  }
+
   void notificarSesionRevocada(String mensaje) {
+    if (_sessionRevokedMessage != null) return;
+    _detenerMonitoreoSesion();
     _sessionRevokedMessage = mensaje;
     _userSession = null;
     storageService.clearAll();
@@ -179,9 +220,11 @@ class AuthProvider extends ChangeNotifier {
     await storageService.saveToken(resp.token!);
     await storageService.saveUserSession(jsonEncode(_userSession!.toJson()));
     await storageService.savePlataforma(plataforma);
+    _iniciarMonitoreoSesion();
   }
 
   Future<void> logout() async {
+    _detenerMonitoreoSesion();
     _isLoading = true;
     notifyListeners();
 
@@ -193,6 +236,10 @@ class AuthProvider extends ChangeNotifier {
     _demoOtp = null;
     _isLoading = false;
     notifyListeners();
+  }
+
+  Future<bool> verificarCorreoDisponible(String correo) async {
+    return authRepository.verificarCorreoDisponible(correo);
   }
 
   Future<String?> registrarCliente(ClienteRegistroRequest request) async {
@@ -239,6 +286,12 @@ class AuthProvider extends ChangeNotifier {
     _demoOtp = null;
     _errorMessage = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _detenerMonitoreoSesion();
+    super.dispose();
   }
 }
 
