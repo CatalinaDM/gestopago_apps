@@ -63,7 +63,7 @@ class _WebHistorialViewState extends State<WebHistorialView> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFCBD5E1)),
+              border: Border.all(color: const Color(0xFFD6E0DA)),
             ),
             clipBehavior: Clip.antiAlias,
             child: SingleChildScrollView(
@@ -75,7 +75,7 @@ class _WebHistorialViewState extends State<WebHistorialView> {
                     padding: const EdgeInsets.fromLTRB(22, 18, 16, 18),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [AppColors.primary, Color(0xFF133457)],
+                        colors: [AppColors.primary, AppColors.primaryLight],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -97,7 +97,7 @@ class _WebHistorialViewState extends State<WebHistorialView> {
                               ),
                               Text(
                                 item.nombreProducto,
-                                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12),
+                                style: const TextStyle(color: Color(0xFFD6E0DA), fontSize: 12),
                               ),
                             ],
                           ),

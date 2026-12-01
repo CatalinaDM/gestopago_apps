@@ -324,7 +324,7 @@ class _EditarClienteScreenState extends State<EditarClienteScreen> {
                   controller: _empresaCtrl,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   decoration: const InputDecoration(labelText: 'Empresa *'),
-                  validator: (v) => v == null || v.trim().length < 2 ? 'Obligatorio' : null,
+                  validator: (v) => v == null || v.trim().length < 4 ? 'Mínimo 4 caracteres' : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(

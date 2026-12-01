@@ -585,7 +585,7 @@ class _WebPerfilViewState extends State<WebPerfilView> {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [AppColors.primary, Color(0xFF133457)],
+                colors: [AppColors.primary, AppColors.primaryLight],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -629,7 +629,7 @@ class _WebPerfilViewState extends State<WebPerfilView> {
                       const SizedBox(height: 4),
                       Text(
                         perfil?.email ?? session?.correo ?? '',
-                        style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 13.5),
+                        style: const TextStyle(color: Color(0xFFD6E0DA), fontSize: 13.5),
                       ),
                       const SizedBox(height: 8),
                       Wrap(
@@ -647,7 +647,7 @@ class _WebPerfilViewState extends State<WebPerfilView> {
                           if (perfil?.fechaCreacion != null)
                             _buildHeaderPill(
                               'Miembro desde ${CurrencyFormatter.formatDate(perfil!.fechaCreacion!).split(' ').first}',
-                              const Color(0xFFCBD5E1),
+                              const Color(0xFFD6E0DA),
                             ),
                         ],
                       ),

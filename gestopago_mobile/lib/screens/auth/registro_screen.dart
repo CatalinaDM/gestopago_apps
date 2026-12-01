@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:gestopago_core/gestopago_core.dart';
 import 'package:provider/provider.dart';
@@ -69,6 +70,58 @@ class _RegistroScreenState extends State<RegistroScreen> {
   final _formKey2 = GlobalKey<FormState>();
   final _formKey3 = GlobalKey<FormState>();
 
+  Timer? _emailDebounce;
+  bool _verificandoCorreo = false;
+  bool? _correoDisponible;
+  String? _ultimoCorreoVerificado;
+  final _emailFieldKey = GlobalKey<FormFieldState<String>>();
+
+  void _onEmailChanged(String valor) {
+    _emailDebounce?.cancel();
+    final correo = valor.trim().toLowerCase();
+    final formatoValido = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$').hasMatch(correo);
+
+    if (!formatoValido) {
+      if (_verificandoCorreo || _correoDisponible != null) {
+        setState(() {
+          _verificandoCorreo = false;
+          _correoDisponible = null;
+          _ultimoCorreoVerificado = null;
+        });
+      }
+      return;
+    }
+
+    if (_ultimoCorreoVerificado == correo && _correoDisponible != null) {
+      return;
+    }
+
+    setState(() {
+      _verificandoCorreo = true;
+      _correoDisponible = null;
+    });
+
+    _emailDebounce = Timer(const Duration(milliseconds: 450), () async {
+      await _verificarCorreoEnServidor(correo);
+    });
+  }
+
+  Future<bool> _verificarCorreoEnServidor(String correo) async {
+    final limpio = correo.trim().toLowerCase();
+    final disponible = await context.read<AuthProvider>().verificarCorreoDisponible(limpio);
+    if (!mounted) return disponible;
+    if (_emailCtrl.text.trim().toLowerCase() == limpio) {
+      setState(() {
+        _verificandoCorreo = false;
+        _correoDisponible = disponible;
+        _ultimoCorreoVerificado = limpio;
+      });
+      _emailFieldKey.currentState?.validate();
+    }
+    return disponible;
+  }
+
+
   @override
   void initState() {
     super.initState();
@@ -85,6 +138,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
 
   @override
   void dispose() {
+    _emailDebounce?.cancel();
     _nombreCtrl.dispose();
     _segundoNombreCtrl.dispose();
     _paternoCtrl.dispose();
@@ -181,7 +235,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
     }
   }
 
-  void _onContinuar() {
+  Future<void> _onContinuar() async {
     if (_currentStep == 0) {
       final hayVacios = _nombreCtrl.text.trim().isEmpty ||
           _paternoCtrl.text.trim().isEmpty ||
@@ -227,6 +281,16 @@ class _RegistroScreenState extends State<RegistroScreen> {
 
       if (!_formKey2.currentState!.validate()) {
         AppNotification.showWarning(context, message: 'Verifica que los datos ingresados tengan el formato correcto.');
+        return;
+      }
+
+      final correoActual = _emailCtrl.text.trim().toLowerCase();
+      final disponible = (_ultimoCorreoVerificado == correoActual && _correoDisponible != null)
+          ? _correoDisponible!
+          : await _verificarCorreoEnServidor(correoActual);
+      if (!mounted) return;
+      if (!disponible) {
+        AppNotification.showError(context, message: 'Este correo electrónico ya está registrado. Usa otro correo.');
         return;
       }
       setState(() => _currentStep = 2);
@@ -353,11 +417,68 @@ class _RegistroScreenState extends State<RegistroScreen> {
     final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Crear Nueva Cuenta'),
-      ),
-      body: SafeArea(
-        child: Stepper(
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          // Encabezado curvo orgánico en Verde Bosque consistente con el Login
+          Stack(
+            children: [
+              ClipPath(
+                clipper: _MobileRegistroWaveClipper(),
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 14, 20, 38),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppColors.primary, AppColors.primaryLight],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.account_balance_wallet_rounded, color: AppColors.accentLight, size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Crear Cuenta Digital',
+                              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.2),
+                            ),
+                            Text(
+                              'GestoPago · Registro en 3 pasos',
+                              style: TextStyle(color: AppColors.accent, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(painter: _MobileRegistroWavePainter()),
+                ),
+              ),
+            ],
+          ),
+          Expanded(
+            child: Stepper(
           clipBehavior: Clip.none,
           currentStep: _currentStep,
           onStepTapped: (step) {
@@ -370,6 +491,12 @@ class _RegistroScreenState extends State<RegistroScreen> {
                 children: [
                   Expanded(
                     child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
                       onPressed: authProvider.isLoading ? null : _onContinuar,
                       child: authProvider.isLoading
                           ? const SizedBox(
@@ -383,6 +510,10 @@ class _RegistroScreenState extends State<RegistroScreen> {
                   if (_currentStep > 0) ...[
                     const SizedBox(width: 12),
                     OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                      ),
                       onPressed: () => setState(() => _currentStep--),
                       child: const Text('Atrás'),
                     ),
@@ -631,19 +762,38 @@ class _RegistroScreenState extends State<RegistroScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextFormField(
+                      key: _emailFieldKey,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
                       inputFormatters: AppInputFormatters.email,
-                      decoration: const InputDecoration(
+                      onChanged: _onEmailChanged,
+                      decoration: InputDecoration(
                         labelText: 'Correo Electrónico *',
-                        prefixIcon: Icon(Icons.email_outlined),
+                        prefixIcon: const Icon(Icons.email_outlined),
+                        suffixIcon: _verificandoCorreo
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              )
+                            : (_correoDisponible == true
+                                ? const Icon(Icons.check_circle_outline_rounded, color: AppColors.success, size: 20)
+                                : (_correoDisponible == false
+                                    ? const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20)
+                                    : null)),
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) return 'El correo es obligatorio';
                         if (v.trim().length > 100) return 'Máximo 100 caracteres';
                         if (!RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$').hasMatch(v.trim())) {
                           return 'Formato de correo electrónico inválido';
+                        }
+                        if (_ultimoCorreoVerificado == v.trim().toLowerCase() && _correoDisponible == false) {
+                          return 'Este correo electrónico ya está registrado';
                         }
                         return null;
                       },
@@ -1075,7 +1225,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) return 'La empresa es obligatoria';
-                        if (v.trim().length < 2 || v.trim().length > 100) return 'Debe tener entre 2 y 100 caracteres';
+                        if (v.trim().length < 4 || v.trim().length > 100) return 'Debe tener entre 4 y 100 caracteres';
                         return null;
                       },
                     ),
@@ -1157,7 +1307,57 @@ class _RegistroScreenState extends State<RegistroScreen> {
           ),
           ],
         ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _MobileRegistroWaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height - 20);
+    path.cubicTo(
+      size.width * 0.30,
+      size.height + 10,
+      size.width * 0.68,
+      size.height - 38,
+      size.width,
+      size.height - 12,
+    );
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _MobileRegistroWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.sage
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0;
+
+    final path = Path();
+    path.moveTo(0, size.height - 20);
+    path.cubicTo(
+      size.width * 0.30,
+      size.height + 10,
+      size.width * 0.68,
+      size.height - 38,
+      size.width,
+      size.height - 12,
+    );
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

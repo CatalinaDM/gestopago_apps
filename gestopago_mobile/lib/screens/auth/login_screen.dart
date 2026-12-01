@@ -74,223 +74,343 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
+    final inputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(28),
+      borderSide: BorderSide(color: AppColors.sage.withValues(alpha: 0.45), width: 1.2),
+    );
+    final focusedBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(28),
+      borderSide: const BorderSide(color: AppColors.accentLight, width: 1.8),
+    );
+    final errorBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(28),
+      borderSide: const BorderSide(color: Color(0xFFF87171), width: 1.4),
+    );
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.primary,
       body: Stack(
         children: [
-          // Fondo superior formal en azul marino
+          // Fondo Verde Bosque Profundo (AppColors)
           Container(
-            height: 250,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [AppColors.primary, Color(0xFF133457)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              border: Border(
-                bottom: BorderSide(color: AppColors.accent, width: 3),
+                colors: [AppColors.primary, AppColors.primaryLight, AppColors.primaryDark],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
               ),
             ),
           ),
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Identidad superior
-                      Center(
-                        child: Container(
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-                          ),
-                          child: const Icon(
-                            Icons.account_balance_wallet_rounded,
-                            size: 40,
-                            color: AppColors.accent,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      const Text(
-                        'GestoPago',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Plataforma de Pagos de Servicios y Comercio Digital',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12.5, color: Color(0xFFCBD5E1)),
-                      ),
-                      const SizedBox(height: 26),
 
-                      // Tarjeta de inicio de sesión
-                      Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFCBD5E1)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.08),
-                              blurRadius: 24,
-                              offset: const Offset(0, 10),
+          // Círculo decorativo sutil en tono salvia
+          Positioned(
+            bottom: -70,
+            right: -60,
+            child: IgnorePointer(
+              child: Container(
+                width: 220,
+                height: 220,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.sage.withValues(alpha: 0.14),
+                ),
+              ),
+            ),
+          ),
+
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Encabezado blanco con curva orgánica en S y trazo salvia
+                Stack(
+                  children: [
+                    ClipPath(
+                      clipper: _MobileWaveClipper(),
+                      child: Container(
+                        width: double.infinity,
+                        color: AppColors.surface,
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          MediaQuery.of(context).padding.top + 32,
+                          24,
+                          64,
+                        ),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(15),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.primary.withValues(alpha: 0.22),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 8),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.account_balance_wallet_rounded,
+                                size: 36,
+                                color: AppColors.accentLight,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            const Text(
+                              'GestoPago',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Pagos de Servicios y Comercio Digital',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
                             ),
                           ],
                         ),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const Text(
-                                'Iniciar Sesión',
-                                style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Accede de forma segura a tu cuenta digital',
-                                style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-                              ),
-                              const SizedBox(height: 22),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(painter: _MobileWaveAccentPainter()),
+                      ),
+                    ),
+                  ],
+                ),
 
-                              const Text(
-                                'Correo Electrónico',
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                              ),
-                              const SizedBox(height: 6),
-                              TextFormField(
-                                controller: _correoController,
-                                autovalidateMode: AutovalidateMode.onUserInteraction,
-                                keyboardType: TextInputType.emailAddress,
-                                inputFormatters: AppInputFormatters.email,
-                                decoration: const InputDecoration(
-                                  hintText: 'ejemplo@correo.com',
-                                  prefixIcon: Icon(Icons.email_outlined, color: AppColors.textMuted),
-                                ),
-                                validator: (val) {
-                                  if (val == null || val.trim().isEmpty) return 'El correo electrónico es obligatorio';
-                                  if (val.startsWith(' ') || val.endsWith(' ')) return 'No debe iniciar ni terminar con espacios';
-                                  if (val.trim().length > 100) return 'No debe exceder 100 caracteres';
-                                  if (!RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$').hasMatch(val.trim())) {
-                                    return 'Formato de correo inválido (ej. usuario@dominio.com)';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 18),
-
-                              const Text(
-                                'Contraseña',
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                              ),
-                              const SizedBox(height: 6),
-                              TextFormField(
-                                controller: _passwordController,
-                                autovalidateMode: AutovalidateMode.onUserInteraction,
-                                obscureText: _obscurePassword,
-                                inputFormatters: AppInputFormatters.password,
-                                decoration: InputDecoration(
-                                  hintText: '••••••••',
-                                  prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textMuted),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(
-                                      _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                      color: AppColors.textMuted,
-                                    ),
-                                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                                  ),
-                                ),
-                                validator: (val) {
-                                  if (val == null || val.isEmpty) return 'La contraseña es obligatoria';
-                                  if (val.length < 8) return 'Debe tener al menos 8 caracteres';
-                                  if (!RegExp(r'[A-Z]').hasMatch(val)) return 'Falta al menos una letra mayúscula (A-Z)';
-                                  if (!RegExp(r'[a-z]').hasMatch(val)) return 'Falta al menos una letra minúscula (a-z)';
-                                  if (!RegExp(r'\d').hasMatch(val)) return 'Falta al menos un número (0-9)';
-                                  if (!RegExp(r'[@$!%*?&._\-#]').hasMatch(val)) {
-                                    return 'Falta un carácter especial (@, \$, !, %, *, ?, &, ., _, -, #)';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 26),
-
-                              ElevatedButton(
-                                onPressed: authProvider.isLoading ? null : () => _onLogin(),
-                                style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  backgroundColor: AppColors.primary,
-                                ),
-                                child: authProvider.isLoading
-                                    ? const SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                                      )
-                                    : const Text('Iniciar Sesión', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
-                              ),
-                              const SizedBox(height: 14),
-
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Text(
-                                    '¿No tienes una cuenta?',
-                                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.of(context).pushNamed('/registro');
-                                    },
-                                    child: const Text(
-                                      'Crear cuenta',
-                                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.accentDark),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const Divider(height: 22, color: AppColors.border),
-
-                              const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.shield_outlined, size: 15, color: AppColors.accentDark),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    'Protegido con 2FA y sesión única',
-                                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-                                  ),
-                                ],
-                              ),
-                            ],
+                // Formulario sobre el Verde Bosque Profundo
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(26, 10, 26, 32),
+                  child: Form(
+                    key: _formKey,
+                    autovalidateMode: AutovalidateMode.disabled,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Iniciar Sesión',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: -0.3,
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Accede de forma segura a tu cuenta digital',
+                          style: TextStyle(fontSize: 13, color: AppColors.accent),
+                        ),
+                        const SizedBox(height: 24),
+
+                        const Padding(
+                          padding: EdgeInsets.only(left: 12, bottom: 6),
+                          child: Text(
+                            'Correo Electrónico',
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.accentLight),
+                          ),
+                        ),
+                        TextFormField(
+                          controller: _correoController,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          keyboardType: TextInputType.emailAddress,
+                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                          cursorColor: AppColors.accentLight,
+                          decoration: InputDecoration(
+                            hintText: 'ejemplo@correo.com',
+                            hintStyle: TextStyle(color: AppColors.accent.withValues(alpha: 0.65), fontSize: 13.5),
+                            filled: true,
+                            fillColor: AppColors.primaryDark,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                            prefixIcon: const Padding(
+                              padding: EdgeInsets.only(left: 8),
+                              child: Icon(Icons.email_outlined, color: AppColors.accent, size: 19),
+                            ),
+                            border: inputBorder,
+                            enabledBorder: inputBorder,
+                            focusedBorder: focusedBorder,
+                            errorBorder: errorBorder,
+                            focusedErrorBorder: errorBorder,
+                            errorStyle: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 12),
+                          ),
+                          validator: (val) {
+                            if (val == null || val.trim().isEmpty) return 'El correo electrónico es obligatorio';
+                            final emailRegex = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+                            if (!emailRegex.hasMatch(val.trim())) return 'Ingresa un correo electrónico válido';
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 18),
+
+                        const Padding(
+                          padding: EdgeInsets.only(left: 12, bottom: 6),
+                          child: Text(
+                            'Contraseña',
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.accentLight),
+                          ),
+                        ),
+                        TextFormField(
+                          controller: _passwordController,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          obscureText: _obscurePassword,
+                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                          cursorColor: AppColors.accentLight,
+                          decoration: InputDecoration(
+                            hintText: '••••••••',
+                            hintStyle: TextStyle(color: AppColors.accent.withValues(alpha: 0.65), fontSize: 13.5),
+                            filled: true,
+                            fillColor: AppColors.primaryDark,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                            prefixIcon: const Padding(
+                              padding: EdgeInsets.only(left: 8),
+                              child: Icon(Icons.lock_outline_rounded, color: AppColors.accent, size: 19),
+                            ),
+                            suffixIcon: Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: IconButton(
+                                icon: Icon(
+                                  _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                                  color: AppColors.accent,
+                                  size: 19,
+                                ),
+                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                              ),
+                            ),
+                            border: inputBorder,
+                            enabledBorder: inputBorder,
+                            focusedBorder: focusedBorder,
+                            errorBorder: errorBorder,
+                            focusedErrorBorder: errorBorder,
+                            errorStyle: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 12),
+                          ),
+                          validator: (val) {
+                            if (val == null || val.isEmpty) return 'La contraseña es obligatoria';
+                            if (val.length < 6) return 'La contraseña debe tener al menos 6 caracteres';
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 28),
+
+                        SizedBox(
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: authProvider.isLoading ? null : () => _onLogin(),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.sage,
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor: AppColors.sage.withValues(alpha: 0.45),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                              textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
+                            ),
+                            child: authProvider.isLoading
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                                  )
+                                : const Text('Iniciar Sesión'),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              '¿No tienes una cuenta?',
+                              style: TextStyle(fontSize: 13, color: AppColors.accent),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pushNamed('/registro');
+                              },
+                              child: const Text(
+                                'Crear cuenta',
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.accentLight),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.shield_outlined, size: 15, color: AppColors.accentLight),
+                            SizedBox(width: 6),
+                            Text(
+                              'Protegido con 2FA y sesión única',
+                              style: TextStyle(fontSize: 11.5, color: AppColors.accent),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Curva orgánica en S que separa el encabezado blanco del fondo Verde Bosque
+class _MobileWaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height - 34);
+    path.cubicTo(
+      size.width * 0.30,
+      size.height + 16,
+      size.width * 0.68,
+      size.height - 64,
+      size.width,
+      size.height - 20,
+    );
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _MobileWaveAccentPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.sage
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0;
+
+    final path = Path();
+    path.moveTo(0, size.height - 34);
+    path.cubicTo(
+      size.width * 0.30,
+      size.height + 16,
+      size.width * 0.68,
+      size.height - 64,
+      size.width,
+      size.height - 20,
+    );
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

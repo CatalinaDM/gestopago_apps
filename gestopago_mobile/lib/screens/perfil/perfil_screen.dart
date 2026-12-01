@@ -376,7 +376,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [AppColors.primary, Color(0xFF133457)],
+                      colors: [AppColors.primary, AppColors.primaryLight],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -402,7 +402,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                       const SizedBox(height: 12),
                       Text(displayName, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
                       const SizedBox(height: 2),
-                      Text(perfil?.email ?? session?.correo ?? '', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: Color(0xFFCBD5E1))),
+                      Text(perfil?.email ?? session?.correo ?? '', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: Color(0xFFD6E0DA))),
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

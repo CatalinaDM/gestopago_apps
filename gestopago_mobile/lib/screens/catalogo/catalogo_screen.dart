@@ -154,7 +154,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.primary, Color(0xFF133457)],
+                    colors: [AppColors.primary, AppColors.primaryLight],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -186,7 +186,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                           children: [
                             const Text(
                               'CUENTA ACTIVA',
-                              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+                              style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -202,7 +202,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                       children: [
                         const Text(
                           'SALDO DISPONIBLE',
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+                          style: TextStyle(color: AppColors.accent, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6),
                         ),
                         const SizedBox(height: 2),
                         Text(

@@ -65,9 +65,9 @@ class AppNotification {
         icon = Icons.warning_amber_rounded;
         break;
       case NotificationType.info:
-        bgColor = const Color(0xFFEFF8FF);
-        borderColor = const Color(0xFF38BDF8);
-        textColor = const Color(0xFF1E40AF);
+        bgColor = const Color(0xFFEDF2EE);
+        borderColor = const Color(0xFF6B9071);
+        textColor = const Color(0xFF0F2A1D);
         icon = Icons.info_outline;
         break;
     }

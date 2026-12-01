@@ -186,9 +186,9 @@ class _ConfirmacionPagoModalState extends State<ConfirmacionPagoModal> {
                   padding: const EdgeInsets.all(13),
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDFA),
+                    color: AppColors.surfaceVariant,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF99F6E4)),
+                    border: Border.all(color: AppColors.accent),
                   ),
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:gestopago_core/gestopago_core.dart';
 import 'package:provider/provider.dart';
@@ -69,6 +70,58 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
   final _formKey2 = GlobalKey<FormState>();
   final _formKey3 = GlobalKey<FormState>();
 
+  Timer? _emailDebounce;
+  bool _verificandoCorreo = false;
+  bool? _correoDisponible;
+  String? _ultimoCorreoVerificado;
+  final _emailFieldKey = GlobalKey<FormFieldState<String>>();
+
+  void _onEmailChanged(String valor) {
+    _emailDebounce?.cancel();
+    final correo = valor.trim().toLowerCase();
+    final formatoValido = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$').hasMatch(correo);
+
+    if (!formatoValido) {
+      if (_verificandoCorreo || _correoDisponible != null) {
+        setState(() {
+          _verificandoCorreo = false;
+          _correoDisponible = null;
+          _ultimoCorreoVerificado = null;
+        });
+      }
+      return;
+    }
+
+    if (_ultimoCorreoVerificado == correo && _correoDisponible != null) {
+      return;
+    }
+
+    setState(() {
+      _verificandoCorreo = true;
+      _correoDisponible = null;
+    });
+
+    _emailDebounce = Timer(const Duration(milliseconds: 450), () async {
+      await _verificarCorreoEnServidor(correo);
+    });
+  }
+
+  Future<bool> _verificarCorreoEnServidor(String correo) async {
+    final limpio = correo.trim().toLowerCase();
+    final disponible = await context.read<AuthProvider>().verificarCorreoDisponible(limpio);
+    if (!mounted) return disponible;
+    if (_emailCtrl.text.trim().toLowerCase() == limpio) {
+      setState(() {
+        _verificandoCorreo = false;
+        _correoDisponible = disponible;
+        _ultimoCorreoVerificado = limpio;
+      });
+      _emailFieldKey.currentState?.validate();
+    }
+    return disponible;
+  }
+
+
   @override
   void initState() {
     super.initState();
@@ -85,6 +138,7 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
 
   @override
   void dispose() {
+    _emailDebounce?.cancel();
     _nombreCtrl.dispose();
     _segundoNombreCtrl.dispose();
     _paternoCtrl.dispose();
@@ -181,7 +235,7 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
     }
   }
 
-  void _onContinuar() {
+  Future<void> _onContinuar() async {
     if (_currentStep == 0) {
       final hayVacios = _nombreCtrl.text.trim().isEmpty ||
           _paternoCtrl.text.trim().isEmpty ||
@@ -227,6 +281,16 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
 
       if (!_formKey2.currentState!.validate()) {
         AppNotification.showWarning(context, message: 'Verifica que los datos ingresados tengan el formato correcto.');
+        return;
+      }
+
+      final correoActual = _emailCtrl.text.trim().toLowerCase();
+      final disponible = (_ultimoCorreoVerificado == correoActual && _correoDisponible != null)
+          ? _correoDisponible!
+          : await _verificarCorreoEnServidor(correoActual);
+      if (!mounted) return;
+      if (!disponible) {
+        AppNotification.showError(context, message: 'Este correo electrónico ya está registrado. Usa otro correo.');
         return;
       }
       setState(() => _currentStep = 2);
@@ -353,54 +417,139 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
     final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Registro de Nuevo Cliente'),
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 820),
-            child: Card(
-              elevation: 4,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(12),
+      body: Stack(
+        children: [
+          // Fondo corporativo Verde Bosque Profundo consistente con el Login
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryLight],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
+          Positioned(
+            top: -80,
+            right: -60,
+            child: IgnorePointer(
+              child: Container(
+                width: 300,
+                height: 300,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.sage.withValues(alpha: 0.14)),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -100,
+            left: -70,
+            child: IgnorePointer(
+              child: Container(
+                width: 340,
+                height: 340,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.accent.withValues(alpha: 0.08)),
+              ),
+            ),
+          ),
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 920),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.30),
+                        blurRadius: 38,
+                        offset: const Offset(0, 18),
+                      ),
+                    ],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Encabezado curvo orgánico en Verde Bosque con trazo salvia (misma identidad del Login)
+                      Stack(
+                        children: [
+                          ClipPath(
+                            clipper: _RegistroHeaderWaveClipper(),
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(32, 26, 28, 46),
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [AppColors.primary, AppColors.primaryLight],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                                    ),
+                                    child: const Icon(
+                                      Icons.account_balance_wallet_rounded,
+                                      color: AppColors.accentLight,
+                                      size: 26,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Apertura de Cuenta Digital',
+                                          style: TextStyle(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
+                                            letterSpacing: -0.3,
+                                          ),
+                                        ),
+                                        SizedBox(height: 3),
+                                        Text(
+                                          'GestoPago · Completa los 3 pasos para activar tu cuenta segura',
+                                          style: TextStyle(fontSize: 12.5, color: AppColors.accent),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: BorderSide(color: AppColors.accent.withValues(alpha: 0.55)),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                                    ),
+                                    onPressed: () => Navigator.of(context).pop(),
+                                    icon: const Icon(Icons.arrow_back_rounded, size: 17),
+                                    label: const Text('Volver al Login', style: TextStyle(fontSize: 12.5)),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          child: const Icon(Icons.person_add_outlined, color: AppColors.primary, size: 32),
-                        ),
-                        const SizedBox(width: 16),
-                        const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(painter: _RegistroHeaderWavePainter()),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(28, 6, 28, 30),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              'Apertura de Cuenta Digital',
-                              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primary),
-                            ),
-                            Text(
-                              'Completa los datos requeridos. Cada campo incluye sus restricciones específicas.',
-                              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    const Divider(),
-                    const SizedBox(height: 12),
                     Stepper(
                       physics: const NeverScrollableScrollPhysics(),
                       clipBehavior: Clip.none,
@@ -416,15 +565,22 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                             children: [
                               if (_currentStep > 0) ...[
                                 OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                                  ),
                                   onPressed: () => setState(() => _currentStep--),
                                   child: const Text('Atrás'),
                                 ),
-                                const SizedBox(width: 16),
+                                const SizedBox(width: 14),
                               ],
                               ElevatedButton(
                                 onPressed: authProvider.isLoading ? null : _onContinuar,
                                 style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
                                 ),
                                 child: authProvider.isLoading
                                     ? const SizedBox(
@@ -730,19 +886,38 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                                     Expanded(
                                       flex: 3,
                                       child: TextFormField(
+                                        key: _emailFieldKey,
                                         autovalidateMode: AutovalidateMode.onUserInteraction,
                                         controller: _emailCtrl,
                                         keyboardType: TextInputType.emailAddress,
                                         inputFormatters: AppInputFormatters.email,
-                                        decoration: const InputDecoration(
+                                        onChanged: _onEmailChanged,
+                                        decoration: InputDecoration(
                                           labelText: 'Correo Electrónico *',
-                                          prefixIcon: Icon(Icons.email_outlined),
+                                          prefixIcon: const Icon(Icons.email_outlined),
+                                          suffixIcon: _verificandoCorreo
+                                              ? const Padding(
+                                                  padding: EdgeInsets.all(12),
+                                                  child: SizedBox(
+                                                    width: 16,
+                                                    height: 16,
+                                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                                  ),
+                                                )
+                                              : (_correoDisponible == true
+                                                  ? const Icon(Icons.check_circle_outline_rounded, color: AppColors.success, size: 20)
+                                                  : (_correoDisponible == false
+                                                      ? const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20)
+                                                      : null)),
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) return 'El correo es obligatorio';
                                           if (v.trim().length > 100) return 'Máximo 100 caracteres';
                                           if (!RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$').hasMatch(v.trim())) {
                                             return 'Formato de correo electrónico inválido';
+                                          }
+                                          if (_ultimoCorreoVerificado == v.trim().toLowerCase() && _correoDisponible == false) {
+                                            return 'Este correo electrónico ya está registrado';
                                           }
                                           return null;
                                         },
@@ -1200,7 +1375,7 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) return 'La empresa es obligatoria';
-                                          if (v.trim().length < 2 || v.trim().length > 100) return 'Debe tener entre 2 y 100 caracteres';
+                                          if (v.trim().length < 4 || v.trim().length > 100) return 'Debe tener entre 4 y 100 caracteres';
                                           return null;
                                         },
                                       ),
@@ -1296,13 +1471,65 @@ class _WebRegistroScreenState extends State<WebRegistroScreen> {
                       ),
                       ],
                     ),
-                  ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
+
+class _RegistroHeaderWaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height - 24);
+    path.cubicTo(
+      size.width * 0.28,
+      size.height + 10,
+      size.width * 0.68,
+      size.height - 44,
+      size.width,
+      size.height - 14,
+    );
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _RegistroHeaderWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.sage
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0;
+
+    final path = Path();
+    path.moveTo(0, size.height - 24);
+    path.cubicTo(
+      size.width * 0.28,
+      size.height + 10,
+      size.width * 0.68,
+      size.height - 44,
+      size.width,
+      size.height - 14,
+    );
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

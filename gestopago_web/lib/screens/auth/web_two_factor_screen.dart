@@ -109,80 +109,114 @@ class _WebTwoFactorScreenState extends State<WebTwoFactorScreen> {
     final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF8FAFC), Color(0xFFE9EFF6)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      body: Stack(
+        children: [
+          // Fondo Verde Bosque Profundo consistente con Login y Registro
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryLight],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
           ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
+          Positioned(
+            top: -80,
+            right: -60,
+            child: IgnorePointer(
               child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFCBD5E1)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.08),
-                      blurRadius: 28,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Encabezado formal GestoPago
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [AppColors.primary, Color(0xFF133457)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        border: Border(
-                          bottom: BorderSide(color: AppColors.accent, width: 3),
-                        ),
+                width: 280,
+                height: 280,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.sage.withValues(alpha: 0.14)),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -90,
+            left: -60,
+            child: IgnorePointer(
+              child: Container(
+                width: 300,
+                height: 300,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.accent.withValues(alpha: 0.08)),
+              ),
+            ),
+          ),
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(26),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.30),
+                        blurRadius: 34,
+                        offset: const Offset(0, 16),
                       ),
-                      child: Row(
+                    ],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Encabezado curvo orgánico GestoPago
+                      Stack(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(12),
+                          ClipPath(
+                            clipper: _TwoFaWaveClipper(),
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(26, 22, 26, 40),
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [AppColors.primary, AppColors.primaryLight],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Icon(Icons.verified_user_outlined, color: AppColors.accentLight, size: 24),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Verificación en Dos Pasos',
+                                          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700),
+                                        ),
+                                        SizedBox(height: 2),
+                                        Text(
+                                          'GestoPago · Acceso Seguro',
+                                          style: TextStyle(color: AppColors.accent, fontSize: 12),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: const Icon(Icons.verified_user_outlined, color: AppColors.accent, size: 24),
                           ),
-                          const SizedBox(width: 14),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Verificación en Dos Pasos',
-                                  style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700),
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  'GestoPago · Acceso Seguro',
-                                  style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12),
-                                ),
-                              ],
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(painter: _TwoFaWavePainter()),
                             ),
                           ),
                         ],
                       ),
-                    ),
 
                     Padding(
                       padding: const EdgeInsets.all(32),
@@ -324,13 +358,62 @@ class _WebTwoFactorScreenState extends State<WebTwoFactorScreen> {
                         ),
                       ),
                     ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
+
+class _TwoFaWaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height - 20);
+    path.cubicTo(
+      size.width * 0.30,
+      size.height + 8,
+      size.width * 0.68,
+      size.height - 36,
+      size.width,
+      size.height - 12,
+    );
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _TwoFaWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.sage
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0;
+
+    final path = Path();
+    path.moveTo(0, size.height - 20);
+    path.cubicTo(
+      size.width * 0.30,
+      size.height + 8,
+      size.width * 0.68,
+      size.height - 36,
+      size.width,
+      size.height - 12,
+    );
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

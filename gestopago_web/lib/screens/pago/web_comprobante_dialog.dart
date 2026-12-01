@@ -78,7 +78,7 @@ class WebComprobanteDialog extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+            border: Border.all(color: const Color(0xFFD6E0DA), width: 1.2),
             boxShadow: [
               BoxShadow(
                 color: AppColors.primary.withValues(alpha: 0.14),
@@ -98,7 +98,7 @@ class WebComprobanteDialog extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(22, 18, 16, 18),
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [AppColors.primary, Color(0xFF133457)],
+                      colors: [AppColors.primary, AppColors.primaryLight],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -144,7 +144,7 @@ class WebComprobanteDialog extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Color(0xFFCBD5E1),
+                                color: Color(0xFFD6E0DA),
                                 fontSize: 12,
                               ),
                             ),

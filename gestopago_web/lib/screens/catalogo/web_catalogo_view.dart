@@ -232,7 +232,7 @@ class _WebCatalogoViewState extends State<WebCatalogoView> {
                       backgroundColor: AppColors.surface,
                       selectedColor: AppColors.primary,
                       checkmarkColor: AppColors.accent,
-                      side: BorderSide(color: isSelected ? AppColors.primary : const Color(0xFFCBD5E1)),
+                      side: BorderSide(color: isSelected ? AppColors.primary : const Color(0xFFD6E0DA)),
                       onSelected: (_) => catalogoProvider.seleccionarCategoria(cat),
                     ),
                   );
