@@ -14,34 +14,99 @@ class PagoRepository {
 
   PagoRepository({required this.apiClient});
 
-  Future<ComprobantePago> realizarPago(RealizarPagoRequest request) async {
+  Future<ComprobantePago> realizarPago(
+    RealizarPagoRequest request, {
+    String? nombreServicio,
+    String? nombreProducto,
+    String? leyenda,
+  }) async {
     try {
       final response = await apiClient.dio.post(
         ApiConstants.realizarPago,
         data: request.toJson(),
       );
-      return ComprobantePago.fromJson(response.data as Map<String, dynamic>);
+      return ComprobantePago.fromJson(response.data as Map<String, dynamic>)
+          .conLeyendaFallback(leyenda);
     } on DioException catch (e) {
+      final bool esSinConexion = e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.response == null;
+
+      if (esSinConexion) {
+        return ComprobantePago(
+          upc: 'SIN-CONEXION',
+          estado: 'RECHAZADA',
+          mensaje: 'Sin conexión a internet. No fue posible comunicarse con el servidor para completar la operación.',
+          monto: request.monto,
+          totalCobrado: request.monto,
+          servicio: nombreServicio,
+          producto: nombreProducto,
+          numeroCuenta: request.numeroCuenta,
+          telefono: request.telefono,
+          referencia: request.referencia,
+          leyenda: leyenda,
+        );
+      }
+
       final data = e.response?.data;
       if (data is Map<String, dynamic>) {
         final codigo = data['codigo']?.toString();
-        final mensaje = data['mensaje']?.toString() ?? 'Error al procesar el pago';
-        
-        // Mapeo cuando el backend retorna el comprobante detallado (aprobado o rechazado con ComprobantePagoResponse)
+        final mensaje = data['mensaje']?.toString() ?? 'No fue posible procesar el pago.';
+
+        if (e.response?.statusCode == 401 && codigo == 'AUTH-009') {
+          throw Exception(mensaje);
+        }
+
         if (data.containsKey('idTransaccion') || data.containsKey('upc') || data.containsKey('estado') || codigo == '50') {
-          return ComprobantePago.fromJson(data);
-        } else if (codigo == 'PAGO-504') {
-          // Timeout / En revisión
+          return ComprobantePago.fromJson(data).conLeyendaFallback(leyenda);
+        }
+
+        if (codigo == 'PAGO-504') {
           return ComprobantePago(
             upc: 'EN_REVISION',
             estado: 'EN_REVISION',
             mensaje: mensaje,
             monto: request.monto,
+            totalCobrado: request.monto,
+            servicio: nombreServicio,
+            producto: nombreProducto,
+            numeroCuenta: request.numeroCuenta,
+            telefono: request.telefono,
+            referencia: request.referencia,
+            leyenda: leyenda,
           );
         }
-        throw Exception(mensaje);
+
+        return ComprobantePago(
+          upc: (codigo != null && codigo.isNotEmpty) ? codigo : 'RECHAZADA',
+          estado: 'RECHAZADA',
+          mensaje: mensaje,
+          monto: request.monto,
+          totalCobrado: request.monto,
+          servicio: nombreServicio,
+          producto: nombreProducto,
+          numeroCuenta: request.numeroCuenta,
+          telefono: request.telefono,
+          referencia: request.referencia,
+          leyenda: leyenda,
+        );
       }
-      throw Exception('Error de comunicación: ${e.message}');
+
+      return ComprobantePago(
+        upc: 'ERROR-RED',
+        estado: 'RECHAZADA',
+        mensaje: 'No fue posible completar la operación por un problema de comunicación con el servidor.',
+        monto: request.monto,
+        totalCobrado: request.monto,
+        servicio: nombreServicio,
+        producto: nombreProducto,
+        numeroCuenta: request.numeroCuenta,
+        telefono: request.telefono,
+        referencia: request.referencia,
+        leyenda: leyenda,
+      );
     }
   }
 

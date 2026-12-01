@@ -75,17 +75,40 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
       return;
     }
 
+    final double monto = double.tryParse(_montoController.text.trim()) ?? (widget.producto.precio ?? 0.0);
+    final String? telefonoIngresado = widget.producto.requiereTelefono ? _telefonoController.text.trim() : null;
+    final String? referenciaIngresada = widget.producto.requiereReferencia ? _referenciaController.text.trim() : null;
+    final logoDataUri = context.read<CatalogoProvider>().getLogo(widget.servicio.idServicio)?.dataUri;
+
     if (!cuenta.activo) {
-      AppNotification.showWarning(
-        context,
-        message: 'Tu tarjeta/cuenta está apagada. Enciéndela desde "Mi Perfil y Seguridad" para realizar pagos.',
+      final comprobanteRechazado = ComprobantePago(
+        upc: 'CUENTA-INACTIVA',
+        estado: 'RECHAZADA',
+        mensaje: 'Tu tarjeta/cuenta está apagada. Enciéndela desde "Mi Perfil y Seguridad" para realizar pagos.',
+        monto: monto,
+        totalCobrado: monto,
+        servicio: widget.servicio.servicio,
+        producto: widget.producto.producto,
+        numeroCuenta: cuenta.numeroCuenta,
+        telefono: telefonoIngresado,
+        referencia: referenciaIngresada,
+        leyenda: widget.producto.leyenda,
+      );
+      Navigator.of(context).pop();
+      showDialog(
+        context: context,
+        builder: (_) => WebComprobanteDialog(
+          comprobante: comprobanteRechazado,
+          nombreServicio: widget.servicio.servicio,
+          nombreProducto: widget.producto.producto,
+          logoDataUri: logoDataUri,
+        ),
       );
       return;
     }
 
     final String nipIngresado = _nipController.text.trim();
 
-    // Si es la primera vez y el usuario aún no tiene NIP, lo creamos primero
     if (!pagoProvider.tieneNipConfigurado) {
       final creado = await pagoProvider.configurarNip(
         nipNuevo: nipIngresado,
@@ -105,28 +128,30 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
       );
     }
 
-    final double monto = double.tryParse(_montoController.text.trim()) ?? (widget.producto.precio ?? 0.0);
-
     final req = RealizarPagoRequest(
       numeroCuenta: cuenta.numeroCuenta,
       idProducto: widget.producto.idProducto,
-      telefono: widget.producto.requiereTelefono ? _telefonoController.text.trim() : null,
-      referencia: widget.producto.requiereReferencia ? _referenciaController.text.trim() : null,
+      telefono: telefonoIngresado,
+      referencia: referenciaIngresada,
       monto: monto,
       pin: nipIngresado,
     );
 
-    final comprobante = await pagoProvider.ejecutarPago(req);
+    final comprobante = await pagoProvider.ejecutarPago(
+      req,
+      nombreServicio: widget.servicio.servicio,
+      nombreProducto: widget.producto.producto,
+      leyenda: widget.producto.leyenda,
+    );
 
     if (!mounted) return;
 
     if (comprobante != null) {
-      final logoDataUri = context.read<CatalogoProvider>().getLogo(widget.servicio.idServicio)?.dataUri;
-      Navigator.of(context).pop(); // Cerrar formulario
+      Navigator.of(context).pop();
       showDialog(
         context: context,
         builder: (_) => WebComprobanteDialog(
-          comprobante: comprobante,
+          comprobante: comprobante.conLeyendaFallback(widget.producto.leyenda),
           nombreServicio: widget.servicio.servicio,
           nombreProducto: widget.producto.producto,
           logoDataUri: logoDataUri,

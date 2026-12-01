@@ -47,7 +47,6 @@ class ComprobantePago {
   bool get isPendiente => estado == 'EN_REVISION' || estado == 'PENDIENTE';
   bool get isRechazado => estado == 'FALLIDA' || estado == 'RECHAZADA' || estado == 'RECHAZADO';
 
-  /// Devuelve un mensaje limpio y legible para el usuario, filtrando trazas técnicas o IPs.
   String get mensajeAmigable {
     final raw = (mensaje ?? '').trim();
     final lower = raw.toLowerCase();
@@ -61,10 +60,41 @@ class ComprobantePago {
         lower.contains('validips') ||
         lower.contains('validationcompleted') ||
         lower.contains('codigodispositivo') ||
-        raw.length > 150) {
+        raw.length > 260) {
       return 'El proveedor de servicios no está disponible temporalmente o no aceptó el pago. No se aplicó ningún cargo a tu cuenta.';
     }
     return raw;
+  }
+
+  ComprobantePago conLeyendaFallback(String? leyendaFallback) {
+    if (leyenda != null && leyenda!.trim().isNotEmpty) {
+      return this;
+    }
+    if (leyendaFallback == null || leyendaFallback.trim().isEmpty) {
+      return this;
+    }
+    return ComprobantePago(
+      idTransaccion: idTransaccion,
+      folio: folio,
+      upc: upc,
+      estado: estado,
+      numAutorizacion: numAutorizacion,
+      pinEntregado: pinEntregado,
+      leyenda: leyendaFallback.trim(),
+      monto: monto,
+      comision: comision,
+      totalCobrado: totalCobrado,
+      saldoPosterior: saldoPosterior,
+      mensaje: mensaje,
+      servicio: servicio,
+      producto: producto,
+      numeroCuenta: numeroCuenta,
+      referencia: referencia,
+      telefono: telefono,
+      logoUrl: logoUrl,
+      dateSendTx: dateSendTx,
+      fechaHora: fechaHora,
+    );
   }
 
   factory ComprobantePago.fromJson(Map<String, dynamic> json) {

@@ -363,7 +363,6 @@ class WebComprobanteDialog extends StatelessWidget {
 
                       const SizedBox(height: 16),
 
-                      // Cuadro formal informativo de resultado
                       Container(
                         padding: const EdgeInsets.all(13),
                         decoration: BoxDecoration(
@@ -379,7 +378,7 @@ class WebComprobanteDialog extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 isRechazado
-                                    ? 'Operación rechazada. No se aplicó ningún cargo a tu cuenta.\n${comprobante.mensajeAmigable}'
+                                    ? 'Operación rechazada. No se aplicó ningún cargo a tu cuenta.\nMotivo: ${comprobante.mensajeAmigable}'
                                     : (isExitoso
                                         ? comprobante.mensajeAmigable
                                         : 'Tu operación se encuentra en validación con el proveedor. Consulta el estatus en tu historial.'),
@@ -396,12 +395,38 @@ class WebComprobanteDialog extends StatelessWidget {
                         ),
                       ),
 
-                      if (comprobante.leyenda != null && comprobante.leyenda!.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          comprobante.leyenda!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.35),
+                      if (comprobante.leyenda != null && comprobante.leyenda!.trim().isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceVariant,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'LEYENDA DEL SERVICIO',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                comprobante.leyenda!.trim(),
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.textSecondary,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
 

@@ -63,21 +63,33 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
       return;
     }
 
-    if (!cuenta.activo) {
-      AppNotification.showWarning(
-        context,
-        message: 'Tu tarjeta/cuenta está apagada. Enciéndela desde "Mi Cuenta" para poder realizar pagos.',
-      );
-      return;
-    }
-
     final double monto = double.tryParse(_montoController.text.trim()) ?? (widget.producto.precio ?? 0.0);
+    final String? telefonoIngresado = widget.producto.requiereTelefono ? _telefonoController.text.trim() : null;
+    final String? referenciaIngresada = widget.producto.requiereReferencia ? _referenciaController.text.trim() : null;
 
-    if (monto > cuenta.saldo) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Saldo insuficiente. Tu saldo es ${CurrencyFormatter.formatMoney(cuenta.saldo)} y el pago es de ${CurrencyFormatter.formatMoney(monto)}'),
-          backgroundColor: AppColors.error,
+    if (!cuenta.activo) {
+      final logoDataUri = context.read<CatalogoProvider>().getLogo(widget.servicio.idServicio)?.dataUri;
+      final comprobanteRechazado = ComprobantePago(
+        upc: 'CUENTA-INACTIVA',
+        estado: 'RECHAZADA',
+        mensaje: 'Tu tarjeta/cuenta está apagada. Enciéndela desde "Mi Cuenta" para poder realizar pagos.',
+        monto: monto,
+        totalCobrado: monto,
+        servicio: widget.servicio.servicio,
+        producto: widget.producto.producto,
+        numeroCuenta: cuenta.numeroCuenta,
+        telefono: telefonoIngresado,
+        referencia: referenciaIngresada,
+        leyenda: widget.producto.leyenda,
+      );
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => ComprobanteScreen(
+            comprobante: comprobanteRechazado,
+            nombreServicio: widget.servicio.servicio,
+            nombreProducto: widget.producto.producto,
+            logoDataUri: logoDataUri,
+          ),
         ),
       );
       return;
@@ -91,8 +103,8 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
         producto: widget.producto,
         servicio: widget.servicio,
         numeroCuenta: cuenta.numeroCuenta,
-        telefono: widget.producto.requiereTelefono ? _telefonoController.text.trim() : null,
-        referencia: widget.producto.requiereReferencia ? _referenciaController.text.trim() : null,
+        telefono: telefonoIngresado,
+        referencia: referenciaIngresada,
         monto: monto,
         onConfirmar: (nip) => _procesarPago(nip, cuenta.numeroCuenta, monto),
       ),
@@ -111,7 +123,12 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
       pin: nip,
     );
 
-    final comprobante = await pagoProvider.ejecutarPago(req);
+    final comprobante = await pagoProvider.ejecutarPago(
+      req,
+      nombreServicio: widget.servicio.servicio,
+      nombreProducto: widget.producto.producto,
+      leyenda: widget.producto.leyenda,
+    );
 
     if (!mounted) return;
 
@@ -120,7 +137,7 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ComprobanteScreen(
-            comprobante: comprobante,
+            comprobante: comprobante.conLeyendaFallback(widget.producto.leyenda),
             nombreServicio: widget.servicio.servicio,
             nombreProducto: widget.producto.producto,
             logoDataUri: logoDataUri,

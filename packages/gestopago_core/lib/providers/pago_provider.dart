@@ -283,20 +283,31 @@ class PagoProvider extends ChangeNotifier {
     }
   }
 
-  Future<ComprobantePago?> ejecutarPago(RealizarPagoRequest request) async {
+  Future<ComprobantePago?> ejecutarPago(
+    RealizarPagoRequest request, {
+    String? nombreServicio,
+    String? nombreProducto,
+    String? leyenda,
+  }) async {
     _isProcessingPago = true;
     _errorMessage = null;
     _ultimoComprobante = null;
     notifyListeners();
 
     try {
-      final comprobante = await pagoRepository.realizarPago(request);
+      final comprobante = await pagoRepository.realizarPago(
+        request,
+        nombreServicio: nombreServicio,
+        nombreProducto: nombreProducto,
+        leyenda: leyenda,
+      );
       _ultimoComprobante = comprobante;
       _isProcessingPago = false;
 
-      // Actualizar cuentas e historial de fondo
-      cargarCuentas();
-      cargarHistorial();
+      if (comprobante.upc != 'SIN-CONEXION') {
+        cargarCuentas();
+        cargarHistorial();
+      }
 
       notifyListeners();
       return comprobante;

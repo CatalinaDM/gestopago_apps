@@ -25,6 +25,8 @@ class Producto {
     this.legend,
   });
 
+  String? get leyenda => legend;
+
   factory Producto.fromJson(Map<String, dynamic> json) {
     double? parsePrecio(dynamic val) {
       if (val == null) return null;
@@ -35,7 +37,7 @@ class Producto {
     return Producto(
       idProducto: json['idProducto'] as int? ?? 0,
       idServicio: json['idServicio'] as int? ?? 0,
-      producto: json['producto'] as String? ?? 'Producto',
+      producto: (json['producto'] ?? json['nombre'])?.toString() ?? 'Producto',
       precio: parsePrecio(json['precio']),
       modoCaptura: json['modoCaptura'] as String? ?? 'PAGO_REFERENCIA',
       requiereTelefono: json['requiereTelefono'] as bool? ?? false,
@@ -43,7 +45,7 @@ class Producto {
       requiereMonto: json['requiereMonto'] as bool? ?? true,
       montoFijo: json['montoFijo'] as bool? ?? false,
       etiquetaCampo: json['etiquetaCampo'] as String? ?? 'Referencia',
-      legend: json['legend'] as String?,
+      legend: (json['leyenda'] ?? json['legend'])?.toString(),
     );
   }
 }

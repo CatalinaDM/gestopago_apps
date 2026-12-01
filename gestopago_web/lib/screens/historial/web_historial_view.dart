@@ -249,9 +249,35 @@ class _WebHistorialViewState extends State<WebHistorialView> {
                             ),
                           ),
                         ],
-                        if (item.leyenda != null && item.leyenda!.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Text(item.leyenda!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                        if (item.leyenda != null && item.leyenda!.trim().isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceVariant,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'LEYENDA DEL SERVICIO',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.5,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  item.leyenda!.trim(),
+                                  style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.4),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                         const SizedBox(height: 18),
                         ElevatedButton(

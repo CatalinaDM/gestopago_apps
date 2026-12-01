@@ -63,7 +63,7 @@ class HistorialCompra {
         lower.contains('validips') ||
         lower.contains('validationcompleted') ||
         lower.contains('codigodispositivo') ||
-        raw.length > 150) {
+        raw.length > 260) {
       return 'El proveedor no pudo autorizar el pago en este momento. No se aplicó ningún cargo a tu cuenta.';
     }
     return raw;
