@@ -2,9 +2,12 @@ class ApiConstants {
   // En emulador Android se usa 10.0.2.2 para localhost; en Web y pruebas directas localhost:8081
   static const String defaultLocalUrl = 'http://localhost:8081';
   static const String androidEmulatorUrl = 'http://10.0.2.2:8081';
+  static const String _envApiUrl = String.fromEnvironment('API_URL', defaultValue: '');
 
   static String get baseUrl {
-    // Permite sobreescribir vía variable de entorno o fallback seguro
+    if (_envApiUrl.isNotEmpty) {
+      return _envApiUrl.endsWith('/') ? _envApiUrl.substring(0, _envApiUrl.length - 1) : _envApiUrl;
+    }
     return defaultLocalUrl;
   }
 
