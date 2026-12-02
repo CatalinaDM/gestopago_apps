@@ -103,14 +103,20 @@ class _WebCatalogoViewState extends State<WebCatalogoView> {
                                         subtitle: Text(
                                           prod.modoCaptura == 'RECARGA'
                                               ? 'Recarga Telefónica'
-                                              : (prod.modoCaptura == 'PREPAGO_PIN' ? 'Tarjeta Digital / PIN' : 'Pago de Servicio'),
+                                              : (prod.modoCaptura == 'PREPAGO_PIN'
+                                                  ? 'Tarjeta Digital / PIN'
+                                                  : ((prod.precio ?? 0) > 0
+                                                      ? 'Pago de Servicio · Comisión ${CurrencyFormatter.formatMoney(prod.precio)}'
+                                                      : 'Pago de Servicio')),
                                           style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                         ),
                                         trailing: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              prod.precio != null ? CurrencyFormatter.formatMoney(prod.precio) : 'Monto libre',
+                                              prod.montoFijo && prod.precio != null
+                                                  ? CurrencyFormatter.formatMoney(prod.precio)
+                                                  : 'Monto libre',
                                               style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.primary),
                                             ),
                                             const SizedBox(width: 8),

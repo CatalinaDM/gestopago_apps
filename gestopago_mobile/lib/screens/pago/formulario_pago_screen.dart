@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gestopago_core/gestopago_core.dart';
 import 'package:provider/provider.dart';
 import '../../widgets/service_logo_image.dart';
@@ -202,13 +203,25 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
                                 widget.servicio.servicio,
                                 style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                               ),
-                              if (widget.producto.precio != null) ...[
+                              if (widget.producto.montoFijo && widget.producto.precio != null) ...[
                                 const SizedBox(height: 4),
                                 Text(
                                   CurrencyFormatter.formatMoney(widget.producto.precio),
                                   style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ] else if (!widget.producto.montoFijo) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  (widget.producto.precio ?? 0) > 0
+                                      ? 'Monto libre · Comisión ${CurrencyFormatter.formatMoney(widget.producto.precio)}'
+                                      : 'Monto libre',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
                                     color: AppColors.primary,
                                   ),
                                 ),
@@ -265,14 +278,15 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
                   ),
                 const SizedBox(height: 20),
 
-                // Campo Teléfono (si aplica)
                 if (widget.producto.requiereTelefono) ...[
-                  const Text('Número de Teléfono (10 dígitos):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  Text('${widget.producto.etiquetaCampo}:', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _telefonoController,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     keyboardType: TextInputType.phone,
                     maxLength: 10,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: const InputDecoration(
                       hintText: '5512345678',
                       counterText: '',
@@ -286,7 +300,6 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
                   const SizedBox(height: 16),
                 ],
 
-                // Campo Referencia (si aplica)
                 if (widget.producto.requiereReferencia) ...[
                   Text(
                     '${widget.producto.etiquetaCampo}:',
@@ -295,36 +308,71 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _referenciaController,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    keyboardType: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                        ? TextInputType.number
+                        : TextInputType.text,
+                    maxLength: 45,
+                    inputFormatters: [
+                      widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                          ? FilteringTextInputFormatter.digitsOnly
+                          : FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                    ],
                     decoration: InputDecoration(
-                      hintText: 'Ingresa tu ${widget.producto.etiquetaCampo.toLowerCase()}',
+                      hintText: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                          ? 'Ej. 55407904123858397300040005100051'
+                          : 'Ingresa tu ${widget.producto.etiquetaCampo.toLowerCase()}',
+                      helperText: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                          ? 'Solo dígitos (8 a 45 dígitos)'
+                          : 'De 4 a 45 caracteres alfanuméricos sin espacios',
+                      counterText: '',
                       prefixIcon: const Icon(Icons.receipt_long_outlined),
                     ),
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'La referencia es obligatoria';
-                      if (v.trim().length < 4) return 'Mínimo 4 caracteres requeridos';
+                      final val = v?.trim() ?? '';
+                      if (val.isEmpty) return 'La referencia es obligatoria';
+                      if (widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS') {
+                        if (!RegExp(r'^\d{8,45}$').hasMatch(val)) {
+                          return 'El código de barras debe tener entre 8 y 45 dígitos';
+                        }
+                      } else {
+                        if (!RegExp(r'^[a-zA-Z0-9]{4,45}$').hasMatch(val)) {
+                          return 'Ingresa de 4 a 45 caracteres alfanuméricos sin espacios';
+                        }
+                      }
                       return null;
                     },
                   ),
                   const SizedBox(height: 16),
                 ],
 
-                // Campo Monto
                 const Text('Importe a Pagar (\$ MXN):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _montoController,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   enabled: !widget.producto.montoFijo,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  maxLength: 10,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                  ],
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.attach_money_rounded),
                     hintText: '0.00',
+                    counterText: '',
+                    helperText: (!widget.producto.montoFijo && (widget.producto.precio ?? 0) > 0)
+                        ? 'Comisión del servicio: ${CurrencyFormatter.formatMoney(widget.producto.precio)} MXN'
+                        : null,
                     filled: true,
                     fillColor: widget.producto.montoFijo ? AppColors.surfaceVariant : Colors.white,
                   ),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'El monto es obligatorio';
-                    final n = double.tryParse(v.trim());
-                    if (n == null || n <= 0) return 'Ingresa un monto válido mayor a 0';
+                    final val = v?.trim() ?? '';
+                    if (val.isEmpty) return 'El monto es obligatorio';
+                    final n = double.tryParse(val);
+                    if (n == null || n <= 0) return 'Ingresa un importe numérico mayor a 0';
+                    if (n > 100000) return 'El importe máximo permitido es \$100,000.00';
                     return null;
                   },
                 ),

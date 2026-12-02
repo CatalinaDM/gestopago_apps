@@ -166,11 +166,9 @@ class _WebHistorialViewState extends State<WebHistorialView> {
                               const Divider(height: 12),
                               _buildRow(
                                 'No. de Autorización',
-                                isRechazada
-                                    ? 'No generada'
-                                    : (item.numAutorizacion != null && item.numAutorizacion!.isNotEmpty
-                                        ? item.numAutorizacion!
-                                        : 'No generada'),
+                                item.numAutorizacion != null && item.numAutorizacion!.isNotEmpty
+                                    ? item.numAutorizacion!
+                                    : 'No generada',
                                 valueColor: isRechazada ? AppColors.error : AppColors.textPrimary,
                               ),
                               if (item.folio != null && item.folio!.isNotEmpty) ...[

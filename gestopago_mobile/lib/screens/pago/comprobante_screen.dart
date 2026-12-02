@@ -306,11 +306,11 @@ class ComprobanteScreen extends StatelessWidget {
                                 _buildDivider(),
                                 _buildRow(
                                   'No. Autorización',
-                                  isRechazado
-                                      ? 'No generada'
-                                      : (comprobante.numAutorizacion ?? 'N/A'),
+                                  (comprobante.numAutorizacion != null && comprobante.numAutorizacion!.isNotEmpty)
+                                      ? comprobante.numAutorizacion!
+                                      : (isRechazado ? 'No generada' : 'N/A'),
                                   valueColor: isRechazado ? AppColors.error : AppColors.textPrimary,
-                                  monospace: !isRechazado,
+                                  monospace: comprobante.numAutorizacion != null && comprobante.numAutorizacion!.isNotEmpty,
                                 ),
                                 if (comprobante.folio != null && comprobante.folio!.isNotEmpty) ...[
                                   _buildDivider(),

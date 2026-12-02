@@ -97,11 +97,17 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                                     subtitle: Text(
                                       prod.modoCaptura == 'RECARGA'
                                           ? 'Recarga de Tiempo Aire'
-                                          : (prod.modoCaptura == 'PREPAGO_PIN' ? 'PIN / Tarjeta Digital' : 'Pago de Recibo'),
+                                          : (prod.modoCaptura == 'PREPAGO_PIN'
+                                              ? 'PIN / Tarjeta Digital'
+                                              : ((prod.precio ?? 0) > 0
+                                                  ? 'Pago de Recibo · Comisión ${CurrencyFormatter.formatMoney(prod.precio)}'
+                                                  : 'Pago de Recibo')),
                                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                     ),
                                     trailing: Text(
-                                      prod.precio != null ? CurrencyFormatter.formatMoney(prod.precio) : 'Monto libre',
+                                      prod.montoFijo && prod.precio != null
+                                          ? CurrencyFormatter.formatMoney(prod.precio)
+                                          : 'Monto libre',
                                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primary),
                                     ),
                                     onTap: () {

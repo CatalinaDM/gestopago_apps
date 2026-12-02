@@ -124,9 +124,9 @@ class _HistorialScreenState extends State<HistorialScreen> {
                     _buildDetailRow('Llave (UPC)', item.upc, highlight: true, onCopy: () => _copiar(item.upc, 'UPC')),
                     _buildDetailRow(
                       'No. Autorización',
-                      isRechazada
-                          ? 'No generada'
-                          : (item.numAutorizacion != null && item.numAutorizacion!.isNotEmpty ? item.numAutorizacion! : 'No generada'),
+                      item.numAutorizacion != null && item.numAutorizacion!.isNotEmpty
+                          ? item.numAutorizacion!
+                          : 'No generada',
                       valueColor: isRechazada ? AppColors.error : AppColors.textPrimary,
                     ),
                     if (item.folio != null && item.folio!.isNotEmpty) _buildDetailRow('Folio Proveedor', item.folio!),

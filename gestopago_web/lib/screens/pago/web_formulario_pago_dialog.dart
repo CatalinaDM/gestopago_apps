@@ -249,10 +249,11 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
                     ),
 
                   if (widget.producto.requiereTelefono) ...[
-                    const Text('Número de Teléfono (10 dígitos):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    Text('${widget.producto.etiquetaCampo}:', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _telefonoController,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       keyboardType: TextInputType.phone,
                       maxLength: 10,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -261,21 +262,50 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
                         counterText: '',
                         prefixIcon: Icon(Icons.phone_android_rounded),
                       ),
-                      validator: (v) => v == null || v.trim().length != 10 ? 'Ingresa 10 dígitos' : null,
+                      validator: (v) => v == null || v.trim().length != 10 ? 'Ingresa exactamente 10 dígitos numéricos' : null,
                     ),
                     const SizedBox(height: 14),
                   ],
 
                   if (widget.producto.requiereReferencia) ...[
-                    const Text('Número de Referencia / Servicio:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    Text('${widget.producto.etiquetaCampo}:', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _referenciaController,
-                      decoration: const InputDecoration(
-                        hintText: 'Ingresa tu referencia',
-                        prefixIcon: Icon(Icons.tag_rounded),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      keyboardType: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                          ? TextInputType.number
+                          : TextInputType.text,
+                      maxLength: 45,
+                      inputFormatters: [
+                        widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                            ? FilteringTextInputFormatter.digitsOnly
+                            : FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                      ],
+                      decoration: InputDecoration(
+                        hintText: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                            ? 'Ej. 55407904123858397300040005100051'
+                            : 'Ingresa tu referencia sin espacios',
+                        helperText: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                            ? 'Solo dígitos (8 a 45 dígitos)'
+                            : 'De 4 a 45 caracteres alfanuméricos sin espacios',
+                        counterText: '',
+                        prefixIcon: const Icon(Icons.tag_rounded),
                       ),
-                      validator: (v) => v == null || v.trim().length < 4 ? 'Ingresa una referencia válida' : null,
+                      validator: (v) {
+                        final val = v?.trim() ?? '';
+                        if (val.isEmpty) return 'La referencia es obligatoria';
+                        if (widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS') {
+                          if (!RegExp(r'^\d{8,45}$').hasMatch(val)) {
+                            return 'El código de barras debe tener entre 8 y 45 dígitos';
+                          }
+                        } else {
+                          if (!RegExp(r'^[a-zA-Z0-9]{4,45}$').hasMatch(val)) {
+                            return 'Ingresa de 4 a 45 caracteres alfanuméricos sin espacios';
+                          }
+                        }
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 14),
                   ],
@@ -284,15 +314,28 @@ class _WebFormularioPagoDialogState extends State<WebFormularioPagoDialog> {
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _montoController,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     enabled: !widget.producto.montoFijo,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    maxLength: 10,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                    ],
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.attach_money_rounded),
                       hintText: '0.00',
+                      counterText: '',
+                      helperText: (!widget.producto.montoFijo && (widget.producto.precio ?? 0) > 0)
+                          ? 'Comisión del servicio: ${CurrencyFormatter.formatMoney(widget.producto.precio)} MXN'
+                          : null,
                       fillColor: widget.producto.montoFijo ? AppColors.surfaceVariant : Colors.white,
                     ),
                     validator: (v) {
-                      final n = double.tryParse(v ?? '');
-                      if (n == null || n <= 0) return 'Monto inválido';
+                      final val = v?.trim() ?? '';
+                      if (val.isEmpty) return 'El importe es obligatorio';
+                      final n = double.tryParse(val);
+                      if (n == null || n <= 0) return 'Ingresa un importe numérico mayor a 0';
+                      if (n > 100000) return 'El importe máximo permitido es \$100,000.00';
                       return null;
                     },
                   ),
