@@ -21,6 +21,8 @@ class _RegistroScreenState extends State<RegistroScreen> {
   final _curpCtrl = TextEditingController();
   final _rfcCtrl = TextEditingController();
   DateTime? _fechaNacimiento;
+  final _fechaNacimientoCtrl = TextEditingController();
+  final _fechaFieldKey = GlobalKey<FormFieldState<String>>();
   String _sexo = 'H';
   String _estadoCivil = 'Soltero(a)';
   final _nacionalidadCtrl = TextEditingController(text: 'Mexicana');
@@ -145,6 +147,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
     _maternoCtrl.dispose();
     _curpCtrl.dispose();
     _rfcCtrl.dispose();
+    _fechaNacimientoCtrl.dispose();
     _nacionalidadCtrl.dispose();
     _calleCtrl.dispose();
     _numExtCtrl.dispose();
@@ -481,9 +484,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
             child: Stepper(
           clipBehavior: Clip.none,
           currentStep: _currentStep,
-          onStepTapped: (step) {
-            setState(() => _currentStep = step);
-          },
+          onStepTapped: null,
           controlsBuilder: (context, details) {
             return Padding(
               padding: const EdgeInsets.only(top: 20),
@@ -627,24 +628,49 @@ class _RegistroScreenState extends State<RegistroScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        _fechaNacimiento == null
-                            ? 'Seleccionar Fecha de Nacimiento *'
-                            : 'Nacimiento: ${_fechaNacimiento!.day}/${_fechaNacimiento!.month}/${_fechaNacimiento!.year}',
-                        style: TextStyle(color: _fechaNacimiento == null ? AppColors.textMuted : AppColors.textPrimary),
+                    TextFormField(
+                      key: _fechaFieldKey,
+                      controller: _fechaNacimientoCtrl,
+                      readOnly: true,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      decoration: const InputDecoration(
+                        labelText: 'Fecha de Nacimiento *',
+                        hintText: 'DD/MM/AAAA',
+                        helperText: 'Debes ser mayor de 18 años',
+                        prefixIcon: Icon(Icons.calendar_today_outlined),
+                        suffixIcon: Icon(Icons.event_rounded, color: AppColors.primary),
                       ),
-                      subtitle: const Text('Debes ser mayor de 18 años', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                      trailing: const Icon(Icons.calendar_today, color: AppColors.primary),
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate: DateTime(2000, 1, 1),
+                          initialDate: _fechaNacimiento ?? DateTime(2000, 1, 1),
                           firstDate: DateTime(1930),
-                          lastDate: DateTime(2008),
+                          lastDate: DateTime.now(),
                         );
-                        if (picked != null) setState(() => _fechaNacimiento = picked);
+                        if (picked != null) {
+                          setState(() {
+                            _fechaNacimiento = picked;
+                            _fechaNacimientoCtrl.text =
+                                '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
+                          });
+                        }
+                        _fechaFieldKey.currentState?.validate();
+                      },
+                      validator: (v) {
+                        if (_fechaNacimiento == null || v == null || v.trim().isEmpty) {
+                          return 'La fecha de nacimiento es obligatoria';
+                        }
+                        final hoy = DateTime.now();
+                        final edad = hoy.year -
+                            _fechaNacimiento!.year -
+                            ((hoy.month < _fechaNacimiento!.month ||
+                                    (hoy.month == _fechaNacimiento!.month && hoy.day < _fechaNacimiento!.day))
+                                ? 1
+                                : 0);
+                        if (edad < 18) {
+                          return 'Debes ser mayor de 18 años';
+                        }
+                        return null;
                       },
                     ),
                     const SizedBox(height: 12),
@@ -707,22 +733,15 @@ class _RegistroScreenState extends State<RegistroScreen> {
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: _nacionalidadCtrl,
-                      maxLength: 50,
-                      inputFormatters: AppInputFormatters.soloLetras,
+                      enabled: false,
                       decoration: const InputDecoration(
                         labelText: 'Nacionalidad *',
                         prefixIcon: Icon(Icons.flag_outlined),
-                        counterText: '',
+                        suffixIcon: Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.textMuted),
+                        filled: true,
+                        fillColor: AppColors.surfaceVariant,
                       ),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) return 'La nacionalidad es obligatoria';
-                        if (v.trim().length < 2 || v.trim().length > 50) {
-                          return 'Debe tener entre 2 y 50 caracteres';
-                        }
-                        return null;
-                      },
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
