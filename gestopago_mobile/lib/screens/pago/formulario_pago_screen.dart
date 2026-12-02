@@ -301,9 +301,54 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
                 ],
 
                 if (widget.producto.requiereReferencia) ...[
-                  Text(
-                    '${widget.producto.etiquetaCampo}:',
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  Row(
+                    children: [
+                      Icon(
+                        widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                            ? Icons.barcode_reader
+                            : Icons.receipt_long_rounded,
+                        size: 17,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${widget.producto.etiquetaCampo}:',
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                                  ? Icons.view_week_rounded
+                                  : Icons.tag_rounded,
+                              size: 13,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                                  ? 'Código de barras'
+                                  : 'Servicio',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   TextFormField(
@@ -312,7 +357,7 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
                     keyboardType: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
                         ? TextInputType.number
                         : TextInputType.text,
-                    maxLength: 45,
+                    maxLength: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS' ? 13 : 14,
                     inputFormatters: [
                       widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
                           ? FilteringTextInputFormatter.digitsOnly
@@ -320,24 +365,28 @@ class _FormularioPagoScreenState extends State<FormularioPagoScreen> {
                     ],
                     decoration: InputDecoration(
                       hintText: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
-                          ? 'Ej. 55407904123858397300040005100051'
-                          : 'Ingresa tu ${widget.producto.etiquetaCampo.toLowerCase()}',
+                          ? 'Ej. 7501055311804'
+                          : 'Ej. IMDM266777934',
                       helperText: widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
-                          ? 'Solo dígitos (8 a 45 dígitos)'
-                          : 'De 4 a 45 caracteres alfanuméricos sin espacios',
+                          ? 'Solo números (12 o 13 dígitos · UPC-A / EAN-13)'
+                          : 'De 4 a 14 caracteres alfanuméricos sin espacios',
                       counterText: '',
-                      prefixIcon: const Icon(Icons.receipt_long_outlined),
+                      prefixIcon: Icon(
+                        widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS'
+                            ? Icons.barcode_reader
+                            : Icons.receipt_long_rounded,
+                      ),
                     ),
                     validator: (v) {
                       final val = v?.trim() ?? '';
                       if (val.isEmpty) return 'La referencia es obligatoria';
                       if (widget.producto.modoCaptura == 'PAGO_CODIGO_BARRAS') {
-                        if (!RegExp(r'^\d{8,45}$').hasMatch(val)) {
-                          return 'El código de barras debe tener entre 8 y 45 dígitos';
+                        if (!RegExp(r'^\d{12,13}$').hasMatch(val)) {
+                          return 'El código de barras debe tener 12 o 13 dígitos numéricos';
                         }
                       } else {
-                        if (!RegExp(r'^[a-zA-Z0-9]{4,45}$').hasMatch(val)) {
-                          return 'Ingresa de 4 a 45 caracteres alfanuméricos sin espacios';
+                        if (!RegExp(r'^[a-zA-Z0-9]{4,14}$').hasMatch(val)) {
+                          return 'Ingresa de 4 a 14 caracteres alfanuméricos sin espacios';
                         }
                       }
                       return null;
