@@ -555,7 +555,7 @@ class _WebAdminClientesViewState extends State<WebAdminClientesView> {
                       )
                     : ListView.separated(
                         itemCount: clientes.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) => const SizedBox(height: 10),
                         itemBuilder: (ctx, i) => _buildClienteCard(clientes[i]),
                       ),
           ),

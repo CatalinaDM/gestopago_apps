@@ -11,7 +11,7 @@ RUN flutter pub get
 
 WORKDIR /app/gestopago_web
 RUN flutter pub get
-RUN flutter build web --release --dart-define=API_URL=${API_URL}
+RUN flutter build web --release --no-wasm-dry-run --dart-define=API_URL=${API_URL}
 
 FROM nginx:alpine
 COPY --from=builder /app/gestopago_web/build/web /usr/share/nginx/html

@@ -295,7 +295,7 @@ class _WebAdminCuentasViewState extends State<WebAdminCuentasView> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: cuentas.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      separatorBuilder: (context, index) => const Divider(height: 1),
                       itemBuilder: (ctx, i) {
                         final c = cuentas[i];
                         return ListTile(

@@ -5,8 +5,12 @@ class ApiConstants {
   static const String _envApiUrl = String.fromEnvironment('API_URL', defaultValue: '');
 
   static String get baseUrl {
-    if (_envApiUrl.isNotEmpty) {
-      return _envApiUrl.endsWith('/') ? _envApiUrl.substring(0, _envApiUrl.length - 1) : _envApiUrl;
+    final trimmed = _envApiUrl.trim();
+    if (trimmed.isNotEmpty) {
+      final normalized = (trimmed.startsWith('http://') || trimmed.startsWith('https://'))
+          ? trimmed
+          : 'https://$trimmed';
+      return normalized.endsWith('/') ? normalized.substring(0, normalized.length - 1) : normalized;
     }
     return defaultLocalUrl;
   }
